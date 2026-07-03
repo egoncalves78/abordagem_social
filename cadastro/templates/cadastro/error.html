@@ -1,0 +1,20 @@
+{% load static %}
+
+
+<!-- templates/404.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página Não Encontrada</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="error-container">
+        <h1>Página Não Encontrada</h1>
+        <p>Desculpe, não conseguimos encontrar a página que você está procurando.</p>
+        <a href="{% url 'pagina_inicial' %}">Voltar à página inicial</a>
+    </div>
+</body>
+</html>

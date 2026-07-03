@@ -1,0 +1,146 @@
+<!-- templates/bloco_iv.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloco IV - Serviço Especializado em Abordagem Social</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        h1, h2 {
+            color: #004080;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background-color: #fff;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #e0e0e0;
+        }
+        .attention {
+            font-size: 0.9em;
+            color: #a00;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Bloco IV - Serviço Especializado em Abordagem Social</h1>
+    <p><em>Não realiza oferta do Serviço</em></p>
+
+    <h2>K. Quantidade e perfil de pessoas abordadas pela equipe do Serviço de Abordagem, no mês de referência</h2>
+    
+    <table>
+        <thead>
+            <tr>
+                <th rowspan="2">Total</th>
+                <th colspan="4">Faixa Etária</th>
+                <th colspan="2">Sexo</th>
+            </tr>
+            <tr>
+                <th>0 a 12 anos</th>
+                <th>13 a 17 anos</th>
+                <th>18 a 59 anos</th>
+                <th>60 ou mais</th>
+                <th>Masculino</th>
+                <th>Feminino</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ k1_total }}</td>
+                <td>{{ k1_0_12 }}</td>
+                <td>{{ k1_13_17 }}</td>
+                <td>{{ k1_18_59 }}</td>
+                <td>{{ k1_60 }}</td>
+                <td>{{ k1_masc }}</td>
+                <td>{{ k1_fem }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p class="attention">
+        Atenção! Em K1, cada pessoa deve ser contada uma única vez a cada mês, mesmo que tenha sido abordada várias vezes nesse mesmo mês.
+    </p>
+
+    <h2>Situações identificadas pelo Serviço Especializado em Abordagem Social, no mês de referência</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Descrição</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>K2</td>
+                <td>Crianças ou adolescentes em situação de trabalho infantil (até 15 anos)</td>
+                <td>{{ k2 }}</td>
+            </tr>
+            <tr>
+                <td>K3</td>
+                <td>Crianças ou adolescentes em situação de exploração sexual</td>
+                <td>{{ k3 }}</td>
+            </tr>
+            <tr>
+                <td>K4</td>
+                <td>Crianças ou adolescentes usuárias de crack ou outras drogas</td>
+                <td>{{ k4 }}</td>
+            </tr>
+            <tr>
+                <td>K5</td>
+                <td>Pessoas adultas usuárias de crack ou outras drogas ilícitas</td>
+                <td>{{ k5 }}</td>
+            </tr>
+            <tr>
+                <td>K6</td>
+                <td>Migrantes</td>
+                <td>{{ k6 }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p class="attention">
+        Atenção! Os itens K2 a K6 buscam identificar apenas alguns perfis das pessoas abordadas. Nem todas as pessoas do item K1 se enquadram em K2-K6, e algumas podem se enquadrar em mais de um.
+    </p>
+
+    <h2>L. Volume de abordagens realizadas</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Descrição</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>L1</td>
+                <td>Quantidade total de abordagens realizadas</td>
+                <td>{{ l1 }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p class="attention">
+        Sem regra específica; o campo é preenchido automaticamente pelo sistema.
+    </p>
+
+</body>
+</html>

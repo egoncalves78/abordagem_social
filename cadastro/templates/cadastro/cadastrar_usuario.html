@@ -1,0 +1,9 @@
+<h2>Cadastro de Usuário</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Cadastrar</button>
+</form>
+{% for message in messages %}
+<p>{{ message }}</p>
+{% endfor %}

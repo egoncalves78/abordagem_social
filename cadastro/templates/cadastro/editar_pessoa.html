@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editar Pessoa</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #dbeafe;
+    --accent: #3b82f6;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --light: #f8fafc;
+    --white: #ffffff;
+    --dark: #1e293b;
+    --gray: #64748b;
+    --gray-light: #e2e8f0;
+    --gray-border: #cbd5e1;
+    --radius: 12px;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: var(--dark);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+}
+
+.page-wrapper {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+header {
+    background: var(--white);
+    color: var(--dark);
+    text-align: center;
+    padding: 2.5rem 2rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+}
+
+header h1 {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+}
+
+header p {
+    color: var(--gray);
+    font-size: 1rem;
+}
+
+.container {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 3rem;
+    animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert {
+    background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%);
+    border-left: 4px solid var(--primary);
+    color: var(--dark);
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius);
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.alert ul {
+    list-style: none;
+    margin: 0;
+}
+
+.alert li {
+    padding: 0.25rem 0;
+    font-weight: 500;
+}
+
+form {
+    display: grid;
+    gap: 2rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+}
+
+fieldset {
+    border: 2px solid var(--gray-light);
+    border-radius: var(--radius);
+    padding: 2rem;
+    background: linear-gradient(to bottom, #ffffff, #fafbfc);
+    transition: all 0.3s ease;
+}
+
+fieldset:hover {
+    border-color: var(--primary-light);
+    box-shadow: var(--shadow);
+}
+
+legend {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary);
+    padding: 0 1rem;
+    background: var(--white);
+    border-radius: 20px;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--dark);
+    font-size: 0.925rem;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="file"],
+select,
+textarea {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid var(--gray-border);
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    background: var(--white);
+}
+
+input[type="text"]:focus,
+input[type="date"]:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-light);
+    outline: none;
+}
+
+input[type="text"]:hover,
+input[type="date"]:hover,
+select:hover {
+    border-color: var(--accent);
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+}
+
+.photo-preview {
+    text-align: center;
+}
+
+.photo-preview img {
+    max-width: 200px;
+    max-height: 200px;
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+    border: 3px solid var(--gray-light);
+}
+
+.photo-preview .checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.photo-preview .checkbox-wrapper input[type="checkbox"] {
+    width: auto;
+    cursor: pointer;
+}
+
+.photo-preview .checkbox-wrapper label {
+    margin: 0;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+input[type="file"] {
+    padding: 0.75rem;
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+    background: var(--primary);
+    color: var(--white);
+    border: none;
+    padding: 0.5rem 1.25rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-right: 1rem;
+    transition: background 0.2s ease;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: var(--primary-dark);
+}
+
+.button-group {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+button[type="submit"] {
+    padding: 1rem 2.5rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--white);
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+button[type="submit"]:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+button[type="submit"]:active {
+    transform: translateY(0);
+}
+
+a.back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 2rem;
+    color: var(--gray);
+    font-weight: 600;
+    text-decoration: none;
+    border: 2px solid var(--gray-border);
+    border-radius: var(--radius);
+    transition: all 0.2s ease;
+}
+
+a.back-link:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+/* Indicador de campo obrigatório */
+label[for$="_completo"]::after,
+label[for$="_nome"]::after {
+    content: '*';
+    color: var(--danger);
+    margin-left: 4px;
+}
+
+/* Responsividade */
+@media (max-width: 1024px) {
+    .form-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 1rem;
+    }
+
+    header h1 {
+        font-size: 1.75rem;
+    }
+
+    .container {
+        padding: 2rem 1.5rem;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    fieldset {
+        padding: 1.5rem;
+    }
+
+    .button-group {
+        grid-template-columns: 1fr;
+    }
+
+    button[type="submit"],
+    a.back-link {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    header {
+        padding: 1.5rem 1rem;
+    }
+
+    header h1 {
+        font-size: 1.5rem;
+    }
+
+    .container {
+        padding: 1.5rem 1rem;
+    }
+
+    fieldset {
+        padding: 1.25rem;
+    }
+
+    legend {
+        font-size: 1.1rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="page-wrapper">
+    <header>
+        <h1>✏️ Editar Pessoa</h1>
+        <p>Atualize as informações cadastrais</p>
+    </header>
+
+    <div class="container">
+
+        {% if messages %}
+        <div class="alert">
+            <ul>
+                {% for message in messages %}
+                <li>{{ message|escape }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-grid">
+                <!-- Identificação Pessoal -->
+                <fieldset>
+                    <legend>👤 Identificação Pessoal</legend>
+
+                    <div class="form-group">
+                        <label for="nome_completo">Nome Completo</label>
+                        <input type="text" name="nome_completo" id="nome_completo" value="{{ form.nome_completo.value|default_if_none:'' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="apelido">Apelido</label>
+                        <input type="text" name="apelido" id="apelido" value="{{ form.apelido.value|default_if_none:'' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sexo">Sexo</label>
+                        <select name="sexo" id="sexo">
+                            {% for value, label in form.sexo.field.choices %}
+                            <option value="{{ value }}" {% if form.sexo.value == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tracos_fisicos">Traços Corpóreos</label>
+                        <input type="text" name="tracos_fisicos" id="tracos_fisicos" value="{{ form.tracos_fisicos.value|default_if_none:'' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="data_nascimento">Data de Nascimento</label>
+                        <input type="date" name="data_nascimento" id="data_nascimento" value="{% if form.data_nascimento.value %}{{ form.data_nascimento.value|date:'Y-m-d' }}{% endif %}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cidade_origem">Cidade de Origem</label>
+                        <input type="text" name="cidade_origem" id="cidade_origem" value="{{ form.cidade_origem.value|default_if_none:'' }}">
+                    </div>
+                </fieldset>
+
+                <!-- Documentação -->
+                <fieldset>
+                    <legend>📄 Documentação</legend>
+
+                    <div class="form-group">
+                        <label for="cpf">CPF</label>
+                        <input type="text" name="cpf" id="cpf" value="{{ form.cpf.value|default_if_none:'' }}" placeholder="000.000.000-00">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nis">NIS</label>
+                        <input type="text" name="nis" id="nis" value="{{ form.nis.value|default_if_none:'' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="data_cadastro">Data de Cadastro</label>
+                        <input type="date" name="data_cadastro" id="data_cadastro" value="{% if form.data_cadastro.value %}{{ form.data_cadastro.value|date:'Y-m-d' }}{% endif %}">
+                    </div>
+                </fieldset>
+
+                <!-- Programas Sociais -->
+                <fieldset>
+                    <legend>🏛️ Programas Sociais</legend>
+
+                    <div class="form-group">
+                        <label for="cadastro_unico">Cadastro Único</label>
+                        <select name="cadastro_unico" id="cadastro_unico">
+                            <option value="True" {% if form.cadastro_unico.value == "True" %}selected{% endif %}>Sim</option>
+                            <option value="False" {% if form.cadastro_unico.value == "False" %}selected{% endif %}>Não</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bolsa_familia">Bolsa Família</label>
+                        <select name="bolsa_familia" id="bolsa_familia">
+                            <option value="True" {% if form.bolsa_familia.value == "True" %}selected{% endif %}>Sim</option>
+                            <option value="False" {% if form.bolsa_familia.value == "False" %}selected{% endif %}>Não</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bpc_loas">BPC/LOAS</label>
+                        <select name="bpc_loas" id="bpc_loas">
+                            <option value="True" {% if form.bpc_loas.value == "True" %}selected{% endif %}>Sim</option>
+                            <option value="False" {% if form.bpc_loas.value != "True" %}selected{% endif %}>Não</option>
+                        </select>
+                    </div>
+                </fieldset>
+
+                <!-- Escolaridade e Estado Civil -->
+                <fieldset>
+                    <legend>🎓 Escolaridade e Estado Civil</legend>
+
+                    <div class="form-group">
+                        <label for="escolaridade">Escolaridade</label>
+                        <select name="escolaridade" id="escolaridade">
+                            {% for value, label in form.escolaridade.field.choices %}
+                            <option value="{{ value }}" {% if form.escolaridade.value == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="estado_civil">Estado Civil</label>
+                        <select name="estado_civil" id="estado_civil">
+                            {% for value, label in form.estado_civil.field.choices %}
+                            <option value="{{ value }}" {% if form.estado_civil.value == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </fieldset>
+
+                <!-- Situação de Rua -->
+                <fieldset>
+                    <legend>🏘️ Situação de Rua</legend>
+
+                    <div class="form-group">
+                        <label for="motivos_situacao_rua">Motivo da Situação de Rua</label>
+                        <select name="motivos_situacao_rua" id="motivos_situacao_rua">
+                            {% for value, label in form.motivos_situacao_rua.field.choices %}
+                            <option value="{{ value }}" {% if form.motivos_situacao_rua.value == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </fieldset>
+
+                <!-- Contato Familiar -->
+                <fieldset>
+                    <legend>👨‍👩‍👧‍👦 Contato Familiar</legend>
+
+                    <div class="form-group">
+                        <label for="contato_familiar">Frequência de Contato</label>
+                        <input type="text" name="contato_familiar" id="contato_familiar" value="{{ form.contato_familiar.value|default_if_none:'' }}" placeholder="Ex: Semanal, Mensal">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contato_familiar_nome">Nome do Contato Familiar</label>
+                        <input type="text" name="contato_familiar_nome" id="contato_familiar_nome" value="{{ form.contato_familiar_nome.value|default_if_none:'' }}" required>
+                    </div>
+                </fieldset>
+            </div>
+
+            <!-- Observações (largura completa) -->
+            <fieldset>
+                <legend>📝 Observações</legend>
+                <div class="form-group">
+                    <label for="observacoes">Observações Gerais</label>
+                    <textarea name="observacoes" id="observacoes" placeholder="Digite observações adicionais...">{{ form.observacoes.value|default_if_none:'' }}</textarea>
+                </div>
+            </fieldset>
+
+            <!-- Foto -->
+            <fieldset>
+                <legend>📷 Foto</legend>
+                <div class="photo-preview">
+                    {% if form.instance.foto %}
+                    <img src="{{ form.instance.foto.url }}" alt="Foto atual">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" name="remover_foto" id="remover_foto">
+                        <label for="remover_foto">Remover Foto</label>
+                    </div>
+                    {% endif %}
+                    <div class="form-group">
+                        <label for="foto">Nova Foto</label>
+                        {{ form.foto }}
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="button-group">
+                <button type="submit">💾 Salvar Alterações</button>
+                <a href="{% url 'banco_dados' %}" class="back-link">← Voltar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

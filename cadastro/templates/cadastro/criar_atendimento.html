@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Registrar Atendimento - SEAS{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4 mb-5">
+
+    <div class="card shadow border-0 rounded-4">
+
+        <div class="card-header bg-primary text-white rounded-top-4 d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">
+                <i class="bi bi-clipboard2-plus"></i>
+                Registrar Atendimento
+            </h4>
+
+            <span class="badge bg-light text-primary">
+                {{ now|date:"d/m/Y H:i" }}
+            </span>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="post" enctype="multipart/form-data" id="atendimento-form">
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Data do Atendimento *</label>
+                        <input type="date"
+                               name="data_atendimento"
+                               class="form-control"
+                               value="{{ now|date:'Y-m-d' }}"
+                               required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Hora do Atendimento *</label>
+                        <input type="time"
+                               name="hora_atendimento"
+                               class="form-control"
+                               value="{{ now|time:'H:i' }}"
+                               required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Responsável</label>
+                        <input type="text"
+                               class="form-control"
+                               value="{{ user.get_full_name|default:user.username }}"
+                               readonly>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Pessoa Atendida *</label>
+                        <select name="pessoa" class="form-select" required>
+                            <option value="">Selecione a pessoa atendida</option>
+                            {% for pessoa in pessoas %}
+                                <option value="{{ pessoa.id }}">
+                                    {{ pessoa.nome_completo|title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Tipo de Atendimento *</label>
+                        <select name="tipo_atendimento" class="form-select" required>
+                            <option value="">Selecione</option>
+                            {% for key, value in tipo_atendimento_choices %}
+                                <option value="{{ key }}">{{ value }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Status *</label>
+                        <select name="status_atendimento" class="form-select" required>
+                            <option value="aberto" selected>Aberto</option>
+                            <option value="em_andamento">Em Andamento</option>
+                            <option value="concluido">Concluído</option>
+                            <option value="cancelado">Cancelado</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Prioridade *</label>
+                        <select name="prioridade" class="form-select" required>
+                            <option value="baixa">Baixa</option>
+                            <option value="media" selected>Média</option>
+                            <option value="alta">Alta</option>
+                            <option value="urgente">Urgente</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Duração</label>
+                        <input type="time"
+                               name="duracao"
+                               class="form-control"
+                               value="00:30">
+                        <small class="text-muted">Formato compatível: horas e minutos.</small>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Assunto *</label>
+                        <input type="text"
+                               name="assunto"
+                               class="form-control"
+                               placeholder="Ex: Atendimento inicial, escuta qualificada, orientação..."
+                               required>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Descrição Detalhada *</label>
+                        <textarea name="descricao"
+                                  class="form-control"
+                                  rows="5"
+                                  placeholder="Descreva o atendimento realizado..."
+                                  required></textarea>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Observações</label>
+                        <textarea name="observacoes"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Observações complementares, se houver."></textarea>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Encaminhamento</label>
+                        <textarea name="encaminhamento"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Descreva encaminhamentos realizados ou sugeridos."></textarea>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Anexos</label>
+                        <input type="file"
+                               name="anexos"
+                               class="form-control"
+                               multiple>
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+
+                    <a href="{% url 'listar_atendimentos' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        Voltar
+                    </a>
+<div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+
+    <button type="reset" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>
+        Limpar
+    </button>
+
+    <button type="submit" class="btn btn-success">
+        <i class="bi bi-check-circle me-1"></i>
+        Salvar Atendimento
+    </button>
+
+    <a href="{% url 'listar_atendimentos' %}" class="btn btn-info text-white">
+        <i class="bi bi-list-check me-1"></i>
+        Listar Atendimentos
+    </a>
+
+</div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('atendimento-form');
+
+    form.addEventListener('submit', function (e) {
+        let valido = true;
+
+        form.querySelectorAll('[required]').forEach(function (campo) {
+            if (!campo.value.trim()) {
+                campo.classList.add('is-invalid');
+                valido = false;
+            } else {
+                campo.classList.remove('is-invalid');
+            }
+        });
+
+        if (!valido) {
+            e.preventDefault();
+            alert('Preencha todos os campos obrigatórios.');
+        }
+    });
+});
+</script>
+
+{% endblock %}

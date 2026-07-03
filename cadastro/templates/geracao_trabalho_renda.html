@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geração de Trabalho, Renda e Inclusão Produtiva</title>
+<style>
+body{font-family:Arial, Helvetica, sans-serif;background:#f4f6f8;margin:0;padding:0}
+header{background:#1f4e79;color:white;padding:22px;text-align:center}
+.container{max-width:1100px;margin:auto;background:white;padding:25px;margin-top:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+h2{color:#1f4e79;margin-top:25px}
+label{font-weight:bold;display:block;margin-top:12px}
+input,select,textarea{width:100%;padding:8px;margin-top:5px;border:1px solid #ccc;border-radius:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px}
+.section{background:#f9fbfc;padding:15px;border-radius:6px;margin-top:10px;border:1px solid #e2e6ea}
+button{margin-top:20px;padding:12px 20px;border:none;border-radius:5px;background:#1f4e79;color:white;font-size:16px;cursor:pointer}
+button:hover{background:#163a59}
+footer{text-align:center;margin-top:20px;color:#666;font-size:13px;padding-bottom:20px}
+.badge{background:#e8eef5;padding:6px 10px;border-radius:4px;font-size:13px;margin-right:5px;display:inline-block;margin-top:5px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Serviço Especializado em Abordagem Social</h1>
+<p>CREAS - Prefeitura de Sarandi / Paraná</p>
+<p>Registro de Ações de Inclusão Social, Trabalho e Geração de Renda</p>
+</header>
+
+<div class="container">
+
+<h2>1. Identificação da Pessoa Atendida</h2>
+
+<div class="grid">
+<div>
+<label>Nome Completo</label>
+<input type="text" name="nome">
+</div>
+
+<div>
+<label>CPF</label>
+<input type="text" name="cpf">
+</div>
+
+<div>
+<label>Data de Nascimento</label>
+<input type="date" name="nascimento">
+</div>
+
+<div>
+<label>Telefone / Contato</label>
+<input type="text" name="telefone">
+</div>
+
+<div>
+<label>Local da Abordagem</label>
+<input type="text" name="local_abordagem">
+</div>
+
+<div>
+<label>Data da Abordagem</label>
+<input type="date" name="data_abordagem">
+</div>
+</div>
+
+
+<h2>2. Situação Socioeconômica</h2>
+
+<div class="section">
+
+<label>Situação de Trabalho Atual</label>
+<select name="situacao_trabalho">
+<option>Desempregado</option>
+<option>Trabalho Informal</option>
+<option>Emprego Formal</option>
+<option>Autônomo</option>
+<option>Catador / Reciclagem</option>
+<option>Outra Situação</option>
+</select>
+
+<label>Profissão ou Habilidades</label>
+<input type="text" placeholder="Ex: pedreiro, cozinheira, jardinagem, artesanato">
+
+<label>Interesse em Capacitação Profissional</label>
+<select>
+<option>Sim</option>
+<option>Não</option>
+<option>Talvez</option>
+</select>
+
+<label>Áreas de Interesse para Trabalho</label>
+<input type="text" placeholder="Construção, alimentação, agricultura urbana, serviços gerais etc">
+
+</div>
+
+
+<h2>3. Inclusão Social e Produtiva</h2>
+
+<div class="section">
+
+<label>A pessoa demonstrou interesse em participar de projetos de inclusão produtiva?</label>
+<select>
+<option>Sim</option>
+<option>Não</option>
+<option>Será avaliado posteriormente</option>
+</select>
+
+<label>Potenciais atividades produtivas identificadas</label>
+<textarea rows="3" placeholder="Ex: cultivo de hortaliças, produção de alimentos, reciclagem, artesanato"></textarea>
+
+<label>Condições para participação em atividade produtiva</label>
+<textarea rows="3" placeholder="Ex: precisa de documentação, capacitação, equipamentos"></textarea>
+
+</div>
+
+
+<h2>4. Projetos de Inclusão Social e Geração de Renda</h2>
+
+<div class="section">
+
+<p>Projetos que podem ser desenvolvidos pelo Serviço de Abordagem Social e pelo CREAS:</p>
+
+<span class="badge">Hortas Comunitárias</span>
+<span class="badge">Agricultura Urbana</span>
+<span class="badge">Oficinas de Artesanato</span>
+<span class="badge">Reciclagem Solidária</span>
+<span class="badge">Economia Solidária</span>
+<span class="badge">Capacitação Profissional</span>
+<span class="badge">Cooperativas de Trabalho</span>
+<span class="badge">Feiras Comunitárias</span>
+
+<label>Projeto indicado para o usuário</label>
+<select>
+<option>Horta Comunitária</option>
+<option>Oficina de Artesanato</option>
+<option>Reciclagem / Cooperativa</option>
+<option>Curso de Capacitação</option>
+<option>Economia Solidária</option>
+<option>Outro Projeto</option>
+</select>
+
+<label>Descrição do projeto ou proposta de inclusão produtiva</label>
+<textarea rows="4" placeholder="Descreva a proposta de projeto ou atividade"></textarea>
+
+</div>
+
+
+<h2>5. Encaminhamentos Realizados</h2>
+
+<div class="section">
+
+<select>
+<option>Agência do Trabalhador</option>
+<option>CRAS</option>
+<option>Curso Profissionalizante</option>
+<option>Programa Municipal de Geração de Renda</option>
+<option>Projeto Social</option>
+<option>Outro Encaminhamento</option>
+</select>
+
+<label>Descrição do Encaminhamento</label>
+<textarea rows="4"></textarea>
+
+</div>
+
+
+<h2>6. Observações Técnicas</h2>
+
+<textarea rows="5" placeholder="Registro técnico da equipe de abordagem social"></textarea>
+
+
+<h2>7. Identificação do Registro</h2>
+
+<div class="grid">
+<div>
+<label>Técnico Responsável</label>
+<input type="text">
+</div>
+
+<div>
+<label>Data do Registro</label>
+<input type="date">
+</div>
+</div>
+
+<button type="submit">Salvar Registro</button>
+
+</div>
+
+<footer>
+Sistema de Registro do Serviço Especializado em Abordagem Social<br>
+CREAS - Prefeitura de Sarandi / Paraná
+</footer>
+
+</body>
+</html>

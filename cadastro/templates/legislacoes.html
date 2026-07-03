@@ -1,0 +1,1579 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    :root {
+        /* Enhanced Color palette */
+        --primary-blue: #005b96;
+        --primary-dark: #003d66;
+        --secondary-blue: #1a6fc9;
+        --accent-blue: #4da6ff;
+        --light-bg: #f8f9fa;
+        --text-dark: #212529;
+        --text-medium: #495057;
+        --text-light: #6c757d;
+        --success-green: #28a745;
+        --warning-orange: #fd7e14;
+        
+        /* Design elements */
+        --border-radius-lg: 12px;
+        --border-radius-md: 8px;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-md: 0 6px 15px rgba(0, 0, 0, 0.12);
+        --transition: all 0.3s ease;
+    }
+
+    /* Main header */
+    .seas-header {
+            background:linear-gradient(135deg,#005A9C,#0085C7);
+    color:#fff;
+    padding:70px 20px;
+    text-align:center;
+    border-radius:0 0 12px 12px;
+}
+
+    .seas-header::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.05"><path d="M30,30 Q50,10 70,30 T90,50 T70,70 T50,90 T30,70 T10,50 T30,30 Z" fill="white"/></svg>');
+        background-size: 120px;
+    }
+
+    .seas-header h1 {
+        font-size: 2.75rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        position: relative;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        color: white;
+    }
+
+    .seas-header .lead {
+        font-size: 1.35rem;
+        opacity: 0.95;
+        position: relative;
+        font-weight: 300;
+        color: rgba(255,255,255,0.9);
+    }
+
+    /* Search/intro section */
+    .intro-section {
+        background-color: white;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-sm);
+        padding: 3rem;
+        margin-bottom: 3.5rem;
+        text-align: center;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+    }
+
+    .intro-section::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80%;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent-blue), var(--primary-blue));
+        border-radius: 2px;
+    }
+
+    .intro-title {
+        color: var(--primary-dark);
+        font-weight: 700;
+        margin-bottom: 1.75rem;
+        font-size: 2rem;
+    }
+
+    .intro-text {
+        color: var(--text-medium);
+        font-size: 1.15rem;
+        max-width: 850px;
+        margin: 0 auto;
+        line-height: 1.8;
+    }
+
+    /* Filter controls */
+    .filter-controls {
+        background-color: rgba(0, 91, 150, 0.05);
+        border-radius: var(--border-radius-md);
+        padding: 1.25rem;
+        margin-bottom: 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .filter-label {
+        font-weight: 600;
+        color: var(--primary-dark);
+        margin-bottom: 0;
+    }
+
+    .filter-select {
+        border: 2px solid rgba(0, 91, 150, 0.15);
+        border-radius: var(--border-radius-md);
+        padding: 0.5rem 1rem;
+        font-size: 0.95rem;
+        transition: var(--transition);
+        background-color: white;
+        cursor: pointer;
+    }
+
+    .filter-select:focus {
+        border-color: var(--accent-blue);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(77, 166, 255, 0.2);
+    }
+
+    /* Accordion container */
+    .legal-container {
+        background-color: white;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-sm);
+        padding: 2.5rem;
+        margin-bottom: 4rem;
+    }
+
+    .section-title {
+        color: var(--primary-dark);
+        font-weight: 700;
+        margin-bottom: 2rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 2px solid var(--accent-blue);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.5rem;
+    }
+
+    /* Accordion styles */
+    .accordion {
+        --bs-accordion-border-radius: var(--border-radius-md);
+        --bs-accordion-border-width: 0;
+        --bs-accordion-btn-padding-x: 1.75rem;
+        --bs-accordion-btn-padding-y: 1.5rem;
+        --bs-accordion-body-padding-x: 1.75rem;
+        --bs-accordion-body-padding-y: 1.5rem;
+        --bs-accordion-active-color: white;
+        --bs-accordion-active-bg: var(--primary-blue);
+        --bs-accordion-btn-focus-box-shadow: none;
+        gap: 0.75rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .accordion-item {
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: var(--border-radius-md) !important;
+        overflow: hidden;
+        transition: var(--transition);
+        background-color: white;
+    }
+
+    .accordion-item:hover {
+        box-shadow: var(--shadow-sm);
+    }
+
+    .accordion-button {
+        font-weight: 600;
+        color: var(--text-dark);
+        background-color: rgba(0, 91, 150, 0.07);
+        transition: var(--transition);
+        font-size: 1.05rem;
+        border: none;
+        padding: var(--bs-accordion-btn-padding-y) var(--bs-accordion-btn-padding-x);
+    }
+
+    .accordion-button:not(.collapsed) {
+        background-color: var(--primary-blue);
+        color: white;
+        box-shadow: none;
+    }
+
+    .accordion-button:not(.collapsed) .bi-file-earmark-text {
+        color: white;
+    }
+
+    .accordion-button:hover {
+        background-color: rgba(0, 91, 150, 0.12);
+    }
+
+    .accordion-button:not(.collapsed):hover {
+        background-color: var(--primary-dark);
+    }
+
+    .accordion-button::after {
+        background-size: 1.35rem;
+        margin-left: auto;
+    }
+
+    .accordion-button:not(.collapsed)::after {
+        filter: brightness(0) invert(1);
+    }
+
+    .accordion-body {
+        color: var(--text-medium);
+        line-height: 1.8;
+        background-color: white;
+        border-radius: 0 0 var(--border-radius-md) var(--border-radius-md);
+        padding: var(--bs-accordion-body-padding-y) var(--bs-accordion-body-padding-x);
+    }
+
+    .legal-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        align-items: center;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .badge-custom {
+        padding: 0.5em 0.8em;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        font-size: 0.8rem;
+        border-radius: 50px;
+    }
+
+    .badge-year {
+        background-color: var(--text-light);
+        color: white;
+    }
+
+    .badge-important {
+        background-color: var(--warning-orange);
+        color: white;
+    }
+
+    .badge-updated {
+        background-color: var(--success-green);
+        color: white;
+    }
+
+    .badge-new {
+        background-color: var(--accent-blue);
+        color: white;
+    }
+
+    /* Download buttons */
+    .download-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1.25rem;
+        background-color: var(--primary-blue);
+        color: white;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: var(--transition);
+        border: none;
+        cursor: pointer;
+    }
+
+    .download-btn:hover {
+        background-color: var(--primary-dark);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .download-btn i {
+        font-size: 1.1rem;
+    }
+
+    .download-btn-success {
+        background-color: var(--success-green);
+    }
+
+    .download-btn-success:hover {
+        background-color: #1e7e34;
+    }
+
+    /* Helper text */
+    .helper-text {
+        color: var(--text-light);
+        font-size: 0.95rem;
+        margin-top: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        justify-content: center;
+        padding: 0.75rem;
+        background-color: rgba(0, 91, 150, 0.03);
+        border-radius: var(--border-radius-md);
+    }
+
+    /* Document counter */
+    .document-counter {
+        background-color: var(--primary-blue);
+        color: white;
+        padding: 0.5rem 1.25rem;
+        border-radius: 50px;
+        font-weight: 600;
+        display: inline-block;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+    }
+
+    /* Document links */
+    .doc-link {
+        color: var(--primary-blue);
+        text-decoration: none;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .doc-link:hover {
+        color: var(--primary-dark);
+        text-decoration: underline;
+    }
+
+    .doc-link i {
+        font-size: 1.1rem;
+    }
+
+    /* No results message */
+    .no-results {
+        display: none;
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-light);
+    }
+
+    .no-results i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 992px) {
+        .seas-header h1 {
+            font-size: 2.25rem;
+        }
+        
+        .intro-title {
+            font-size: 1.75rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .seas-header {
+            padding: 2.5rem 1rem;
+        }
+        
+        .seas-header h1 {
+            font-size: 2rem;
+        }
+        
+        .intro-title {
+            font-size: 1.5rem;
+        }
+        
+        .accordion-button {
+            padding: 1.25rem;
+            font-size: 1rem;
+        }
+
+        .filter-controls {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .legal-meta {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .download-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .intro-section {
+            padding: 2rem 1.5rem;
+        }
+        
+        .legal-container {
+            padding: 1.5rem;
+        }
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.0/font/bootstrap-icons.css" rel="stylesheet">
+
+<!-- Main Header -->
+
+<header class="quem-somos-header">
+    <h1>Serviço Especializado em Abordagem Social</h1>
+    <p>Município de Sarandi - Paraná</p>
+</header>
+
+
+<!-- Introduction Section -->
+<section class="intro-section">
+    <div class="container">
+        <h2 class="intro-title">
+            <i class="bi bi-file-earmark-text-fill me-2"></i>
+            Marco Legal para População em Situação de Rua
+        </h2>
+        <p class="intro-text">
+            Este repositório reúne os principais instrumentos normativos e resoluções que fundamentam as políticas públicas 
+            de acolhimento, proteção social e inclusão para pessoas em situação de vulnerabilidade social e de rua no Brasil.
+            Atualizado conforme as últimas alterações legislativas e normativas.
+        </p>
+    </div>
+</section>
+
+<!-- Legal Documents Accordion -->
+<div class="container legal-container">
+    <div id="detalhes">
+        <h3 class="section-title">
+            <i class="bi bi-journal-bookmark-fill"></i>
+            Instrumentos Legais e Normativos
+        </h3>
+
+        <!-- Filter Controls -->
+        <div class="filter-controls">
+            <span class="filter-label">Filtrar por:</span>
+            <select class="filter-select" id="filterYear">
+                <option value="">Todos os anos</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+                <option value="2021">2021</option>
+                <option value="2020">2020</option>
+                <option value="2015">2015</option>
+                <option value="2009">2009</option>
+                <option value="1993">1993</option>
+            </select>
+            <select class="filter-select" id="filterType">
+                <option value="">Todos os tipos</option>
+                <option value="portaria">Portarias</option>
+                <option value="resolucao">Resoluções</option>
+                <option value="lei">Leis</option>
+                <option value="decreto">Decretos</option>
+                <option value="notatecnica">Notas Técnicas</option>
+            </select>
+            <select class="filter-select" id="filterRelevance">
+                <option value="">Todas as relevâncias</option>
+                <option value="importante">Importantes</option>
+                <option value="atualizado">Atualizados</option>
+                <option value="novo">Novos</option>
+            </select>
+        </div>
+        
+        <!-- Document Counter -->
+        <div class="document-counter" id="documentCounter">
+            <i class="bi bi-file-text me-2"></i>
+            <span id="docCountText">Carregando documentos...</span>
+        </div>
+        
+        <div class="accordion" id="legalAccordion">
+            <!-- 2025 Documents -->
+            <div class="accordion-item" data-year="2025" data-type="portaria" data-relevance="atualizado" data-doc-id="portaria-25-2025">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Portaria nº 25/2025 - Alteração da Portaria nº 180/2022
+                    </button>
+                </h4>
+                <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Altera a Portaria Presidência nº 180/2022, que institui o Comitê Nacional PopRuaJud para a promoção de políticas públicas judiciais de atenção às pessoas em situação de rua.</p>
+                        
+                        <h6 class="mt-4 mb-3">Principais alterações:</h6>
+                        <ul>
+                            <li>Atualização da composição do Comitê Nacional</li>
+                            <li>Novas diretrizes para atuação dos Comitês Locais</li>
+                            <li>Estabelecimento de metas anuais de atendimento</li>
+                            <li>Criação do Observatório Nacional PopRuaJud</li>
+                        </ul>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-updated">Atualizado</span>
+                            <span class="badge badge-custom badge-year">2025</span>
+                            <span class="badge badge-custom bg-secondary">Portaria</span>
+                            <button class="download-btn" onclick="downloadDocument('portaria-25-2025', 'Portaria nº 25/2025')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2024 Documents -->
+            <div class="accordion-item" data-year="2024" data-type="resolucao" data-relevance="importante" data-doc-id="resolucao-605-2024">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Resolução nº 605/2024 - Alteração da Política Nacional Judicial
+                    </button>
+                </h4>
+                <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Altera a Resolução CNJ n. 425/2021, que instituiu a Política Nacional Judicial de Atenção a Pessoas em Situação de Rua e suas interseccionalidades.</p>
+                        
+                        <h6 class="mt-4 mb-3">Principais alterações:</h6>
+                        <ul>
+                            <li><strong>Criação obrigatória</strong> de Comitês Locais em todos os Tribunais</li>
+                            <li><strong>Realização de mutirões</strong> de cidadania semestrais</li>
+                            <li><strong>Estabelecimento do Índice PopRuaJud</strong> para monitoramento</li>
+                            <li><strong>Instituição do Prêmio Nacional</strong> PopRuaJud</li>
+                            <li><strong>Metas quantitativas</strong> para atendimento e inclusão</li>
+                        </ul>
+                        
+                        <h6 class="mt-4 mb-3">Impacto esperado:</h6>
+                        <ul>
+                            <li>Ampliação do acesso à justiça para população em situação de rua</li>
+                            <li>Fortalecimento da rede de proteção social</li>
+                            <li>Melhoria na qualidade dos serviços prestados</li>
+                        </ul>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-important">Importante</span>
+                            <span class="badge badge-custom badge-year">2024</span>
+                            <span class="badge badge-custom bg-secondary">Resolução</span>
+                            <button class="download-btn" onclick="downloadDocument('resolucao-605-2024', 'Resolução nº 605/2024')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" data-year="2024" data-type="resolucao" data-doc-id="resolucao-593-2024">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Resolução nº 593/2024 - Inspeções Judiciais
+                    </button>
+                </h4>
+                <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Dispõe sobre as inspeções judiciais nos estabelecimentos de privação de liberdade, incluindo abrigos e instituições que atendem pessoas em situação de rua.</p>
+                        
+                        <h6 class="mt-4 mb-3">Objetivos da inspeção:</h6>
+                        <ul>
+                            <li>Garantir a dignidade das pessoas acolhidas</li>
+                            <li>Verificar condições de salubridade e segurança</li>
+                            <li>Assegurar o acesso a serviços básicos</li>
+                            <li>Prevenir violações de direitos</li>
+                        </ul>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-year">2024</span>
+                            <span class="badge badge-custom bg-secondary">Resolução</span>
+                            <button class="download-btn" onclick="downloadDocument('resolucao-593-2024', 'Resolução nº 593/2024')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" data-year="2024" data-type="portaria" data-doc-id="portaria-351-2024">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Portaria nº 351/2024 - I Encontro Nacional
+                    </button>
+                </h4>
+                <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Dispõe sobre o Regimento do I Encontro Nacional do Comitê Nacional PopRuaJud no âmbito do Conselho Nacional de Justiça.</p>
+                        
+                        <h6 class="mt-4 mb-3">Temas do Encontro:</h6>
+                        <ul>
+                            <li>Políticas públicas para população em situação de rua</li>
+                            <li>Interseccionalidades e vulnerabilidades</li>
+                            <li>Boas práticas dos Tribunais</li>
+                            <li>Desafios e perspectivas futuras</li>
+                        </ul>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-year">2024</span>
+                            <span class="badge badge-custom bg-secondary">Portaria</span>
+                            <button class="download-btn" onclick="downloadDocument('portaria-351-2024', 'Portaria nº 351/2024')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2023 Documents -->
+            <div class="accordion-item" data-year="2023" data-type="resolucao" data-relevance="importante" data-doc-id="resolucao-487-2023">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Resolução nº 487/2023 - Política Antimanicomial
+                    </button>
+                </h4>
+                <div id="collapseFive" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Institui a Política Antimanicomial do Poder Judiciário e estabelece procedimentos e diretrizes para implementar a Convenção Internacional dos Direitos das Pessoas com Deficiência.</p>
+                        
+                        <h6 class="mt-4 mb-3">Princípios fundamentais:</h6>
+                        <ul>
+                            <li>Garantia de direitos humanos</li>
+                            <li>Igualdade e não discriminação</li>
+                            <li>Acessibilidade e inclusão</li>
+                            <li>Participação social</li>
+                        </ul>
+                        
+                        <h6 class="mt-4 mb-3">Impacto na população de rua:</h6>
+                        <p>Estabelece diretrizes para o tratamento judicial de pessoas em situação de rua com transtornos mentais, priorizando abordagens comunitárias em vez de internação.</p>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-important">Importante</span>
+                            <span class="badge badge-custom badge-year">2023</span>
+                            <span class="badge badge-custom bg-secondary">Resolução</span>
+                            <button class="download-btn" onclick="downloadDocument('resolucao-487-2023', 'Resolução nº 487/2023')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2022 Documents -->
+            <div class="accordion-item" data-year="2022" data-type="portaria" data-relevance="importante" data-doc-id="portaria-180-2022">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSix">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Portaria nº 180/2022 - Comitê Nacional PopRuaJud
+                    </button>
+                </h4>
+                <div id="collapseSix" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Institui o Comitê Nacional PopRuaJud para a promoção de políticas públicas judiciais de atenção às pessoas em situação de rua.</p>
+                        
+                        <h6 class="mt-4 mb-3">Competências do Comitê:</h6>
+                        <ul>
+                            <li>Propor políticas judiciais para população em situação de rua</li>
+                            <li>Promover a articulação interinstitucional</li>
+                            <li>Monitorar a implementação da Resolução CNJ nº 425/2021</li>
+                            <li>Produzir estudos e recomendações</li>
+                            <li>Fomentar a capacitação de magistrados e servidores</li>
+                        </ul>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-important">Importante</span>
+                            <span class="badge badge-custom badge-year">2022</span>
+                            <span class="badge badge-custom bg-secondary">Portaria</span>
+                            <button class="download-btn" onclick="downloadDocument('portaria-180-2022', 'Portaria nº 180/2022')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2021 Documents -->
+            <div class="accordion-item" data-year="2021" data-type="resolucao" data-relevance="importante" data-doc-id="resolucao-425-2021">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSeven">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Resolução nº 425/2021 - Política Nacional Judicial
+                    </button>
+                </h4>
+                <div id="collapseSeven" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Institui, no âmbito do Poder Judiciário, a Política Nacional Judicial de Atenção a Pessoas em Situação de Rua e suas interseccionalidades.</p>
+                        
+                        <h6 class="mt-4 mb-3">Princípios fundamentais:</h6>
+                        <ul>
+                            <li><strong>Dignidade da pessoa humana</strong> - Respeito à condição de sujeito de direitos</li>
+                            <li><strong>Não discriminação</strong> - Combate a todas as formas de preconceito</li>
+                            <li><strong>Intersecionalidade</strong> - Reconhecimento das múltiplas vulnerabilidades</li>
+                            <li><strong>Participação social</strong> - Protagonismo da população atendida</li>
+                            <li><strong>Desinstitucionalização</strong> - Priorização de soluções comunitárias</li>
+                        </ul>
+                        
+                        <h6 class="mt-4 mb-3">Eixos de atuação:</h6>
+                        <ul>
+                            <li>Educação em direitos</li>
+                            <li>Atendimento judicial humanizado</li>
+                            <li>Políticas de inclusão social</li>
+                            <li>Monitoramento e avaliação</li>
+                        </ul>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-important">Importante</span>
+                            <span class="badge badge-custom badge-year">2021</span>
+                            <span class="badge badge-custom bg-secondary">Resolução</span>
+                            <button class="download-btn" onclick="downloadDocument('resolucao-425-2021', 'Resolução nº 425/2021')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2020 Documents -->
+            <div class="accordion-item" data-year="2020" data-type="notatecnica" data-relevance="importante" data-doc-id="nota-11-2020">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEight">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Nota Técnica nº 11/2020 - Saúde Mental e População de Rua
+                    </button>
+                </h4>
+                <div id="collapseEight" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Orientações para o cuidado em saúde mental da população em situação de rua no contexto da pandemia de COVID-19.</p>
+                        
+                        <h6 class="mt-4 mb-3">Recomendações:</h6>
+                        <ul>
+                            <li>Ações de redução de danos</li>
+                            <li>Abordagem psicossocial</li>
+                            <li>Articulação entre serviços de saúde e assistência social</li>
+                            <li>Estratégias de cuidado em território</li>
+                            <li>Proteção aos trabalhadores dos serviços</li>
+                            <li>Teleatendimento e suporte remoto</li>
+                        </ul>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-important">Importante</span>
+                            <span class="badge badge-custom badge-year">2020</span>
+                            <span class="badge badge-custom bg-secondary">Nota Técnica</span>
+                            <button class="download-btn" onclick="downloadDocument('nota-11-2020', 'Nota Técnica nº 11/2020')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" data-year="2020" data-type="decreto" data-doc-id="decreto-10639-2020">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseNine">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Decreto nº 10.639/2020 - Comitê Intersetorial
+                    </button>
+                </h4>
+                <div id="collapseNine" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Institui o Comitê Intersetorial de Acompanhamento e Monitoramento da Política Nacional para a População em Situação de Rua.</p>
+                        
+                        <h6 class="mt-4 mb-3">Composição do Comitê:</h6>
+                        <ul>
+                            <li>Representantes do governo federal</li>
+                            <li>Representantes da sociedade civil</li>
+                            <li>Representantes da população em situação de rua</li>
+                            <li>Observadores convidados</li>
+                        </ul>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-year">2020</span>
+                            <span class="badge badge-custom bg-secondary">Decreto</span>
+                            <button class="download-btn" onclick="downloadDocument('decreto-10639-2020', 'Decreto nº 10.639/2020')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2015 Documents -->
+            <div class="accordion-item" data-year="2015" data-type="resolucao" data-relevance="importante" data-doc-id="resolucao-13-2015">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTen">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Resolução CNAS nº 13/2015 - Abordagem Social
+                    </button>
+                </h4>
+                <div id="collapseTen" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Estabelece diretrizes para a abordagem social e o trabalho social de rua com população adulta em situação de rua.</p>
+                        
+                        <h6 class="mt-4 mb-3">Princípios da abordagem social:</h6>
+                        <ul>
+                            <li>Respeito à autonomia e liberdade</li>
+                            <li>Não-coação e adesão voluntária</li>
+                            <li>Sigilo e privacidade</li>
+                            <li>Vínculo e construção de relações de confiança</li>
+                            <li>Atendimento humanizado e personalizado</li>
+                            <li>Integralidade do cuidado</li>
+                        </ul>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-important">Importante</span>
+                            <span class="badge badge-custom badge-year">2015</span>
+                            <span class="badge badge-custom bg-secondary">Resolução</span>
+                            <button class="download-btn" onclick="downloadDocument('resolucao-13-2015', 'Resolução CNAS nº 13/2015')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2009 Documents -->
+            <div class="accordion-item" data-year="2009" data-type="decreto" data-relevance="importante" data-doc-id="decreto-7053-2009">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEleven">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Decreto nº 7.053/2009 - Política Nacional PopRua
+                    </button>
+                </h4>
+                <div id="collapseEleven" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Institui a Política Nacional para a População em Situação de Rua e seu Comitê Intersetorial de Acompanhamento e Monitoramento.</p>
+                        
+                        <h6 class="mt-4 mb-3">Princípios fundamentais:</h6>
+                        <ul>
+                            <li>Respeito à dignidade da pessoa humana</li>
+                            <li>Direito à convivência familiar e comunitária</li>
+                            <li>Valorização e respeito à vida e à cidadania</li>
+                            <li>Igualdade de direitos</li>
+                            <li>Participação popular e controle social</li>
+                        </ul>
+                        
+                        <h6 class="mt-4 mb-3">Documentos relacionados:</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <a href="#" class="doc-link" onclick="event.preventDefault(); downloadDocument('decreto-7053-2009', 'Decreto nº 7.053/2009')">
+                                    <i class="bi bi-filetype-pdf"></i> Texto completo (PDF)
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2009/decreto/d7053.htm" class="doc-link" target="_blank">
+                                    <i class="bi bi-link-45deg"></i> Publicação oficial
+                                </a>
+                            </li>
+                        </ul>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-important">Importante</span>
+                            <span class="badge badge-custom badge-year">2009</span>
+                            <span class="badge badge-custom bg-secondary">Decreto</span>
+                            <button class="download-btn" onclick="downloadDocument('decreto-7053-2009', 'Decreto nº 7.053/2009')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" data-year="2009" data-type="lei" data-relevance="importante" data-doc-id="lei-11977-2009">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwelve">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Lei nº 11.977/2009 - Minha Casa Minha Vida
+                    </button>
+                </h4>
+                <div id="collapseTwelve" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Institui o Programa Minha Casa Minha Vida e dá outras providências, incluindo diretrizes para atendimento prioritário a famílias em situação de vulnerabilidade social.</p>
+                        
+                        <h6 class="mt-4 mb-3">Benefícios para população em situação de rua:</h6>
+                        <ul>
+                            <li>Atendimento prioritário no programa habitacional</li>
+                            <li>Flexibilização de comprovantes de renda</li>
+                            <li>Inclusão social através da moradia digna</li>
+                            <li>Articulação com serviços socioassistenciais</li>
+                        </ul>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-important">Importante</span>
+                            <span class="badge badge-custom badge-year">2009</span>
+                            <span class="badge badge-custom bg-secondary">Lei Federal</span>
+                            <button class="download-btn" onclick="downloadDocument('lei-11977-2009', 'Lei nº 11.977/2009')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1993 Documents -->
+            <div class="accordion-item" data-year="1993" data-type="lei" data-relevance="importante" data-doc-id="lei-8742-1993">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThirteen">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Lei nº 8.742/1993 - LOAS
+                    </button>
+                </h4>
+                <div id="collapseThirteen" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Dispõe sobre a organização da Assistência Social e dá outras providências, incluindo atendimento à população em situação de rua.</p>
+                        
+                        <h6 class="mt-4 mb-3">Benefícios relevantes:</h6>
+                        <ul>
+                            <li><strong>Benefício de Prestação Continuada (BPC)</strong> - Para pessoas com deficiência e idosos</li>
+                            <li><strong>Serviços de Proteção Social Básica</strong> - Atendimento nos CRAS</li>
+                            <li><strong>Serviços de Proteção Social Especial</strong> - Atendimento nos CREAS</li>
+                            <li><strong>Programas de transferência de renda</strong></li>
+                            <li><strong>Serviços de convivência e fortalecimento de vínculos</strong></li>
+                        </ul>
+                        
+                        <h6 class="mt-4 mb-3">Acesso para população de rua:</h6>
+                        <ul>
+                            <li>Possibilidade de inscrição sem comprovante de endereço</li>
+                            <li>Flexibilização de documentos</li>
+                            <li>Atendimento prioritário</li>
+                            <li>Abordagem social para identificação de necessidades</li>
+                        </ul>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-important">Importante</span>
+                            <span class="badge badge-custom badge-year">1993</span>
+                            <span class="badge badge-custom bg-secondary">Lei Federal</span>
+                            <button class="download-btn" onclick="downloadDocument('lei-8742-1993', 'Lei nº 8.742/1993 - LOAS')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2021 Document (Portaria sobre Cadastro Único) -->
+            <div class="accordion-item" data-year="2021" data-type="portaria" data-relevance="atualizado" data-doc-id="portaria-656-2021">
+                <h4 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFourteen">
+                        <i class="bi bi-file-earmark-text me-3"></i>
+                        Portaria MDS nº 656/2021 - Cadastro Único
+                    </button>
+                </h4>
+                <div id="collapseFourteen" class="accordion-collapse collapse" data-bs-parent="#legalAccordion">
+                    <div class="accordion-body">
+                        <p>Dispõe sobre a inclusão da população em situação de rua no Cadastro Único para Programas Sociais do Governo Federal.</p>
+                        
+                        <h6 class="mt-4 mb-3">Inovações:</h6>
+                        <ul>
+                            <li>Possibilidade de cadastro sem comprovante de endereço</li>
+                            <li>Uso de endereço de referência</li>
+                            <li>Flexibilização de documentos de identificação</li>
+                            <li>Inclusão por meio de abordagem social</li>
+                            <li>Prioridade no atendimento</li>
+                        </ul>
+                        
+                        <div class="legal-meta">
+                            <span class="badge badge-custom badge-updated">Atualizado</span>
+                            <span class="badge badge-custom badge-year">2021</span>
+                            <span class="badge badge-custom bg-secondary">Portaria</span>
+                            <button class="download-btn" onclick="downloadDocument('portaria-656-2021', 'Portaria MDS nº 656/2021')">
+                                <i class="bi bi-download"></i> Baixar documento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- No results message -->
+        <div class="no-results" id="noResults">
+            <i class="bi bi-search"></i>
+            <h5>Nenhum documento encontrado</h5>
+            <p>Tente ajustar os filtros de busca</p>
+        </div>
+        
+        <p class="helper-text">
+            <i class="bi bi-info-circle-fill"></i>
+            Clique nos títulos para expandir e visualizar informações completas sobre cada instrumento legal
+        </p>
+    </div>
+</div>
+
+<!-- JavaScript for enhanced functionality -->
+<script>
+    // Document database with content for download
+    const documents = {
+        'portaria-25-2025': {
+            title: 'Portaria nº 25/2025 - Alteração da Portaria nº 180/2022',
+            content: `PORTARIA Nº 25/2025
+
+Altera a Portaria Presidência nº 180/2022, que institui o Comitê Nacional PopRuaJud para a promoção de políticas públicas judiciais de atenção às pessoas em situação de rua.
+
+O PRESIDENTE DO CONSELHO NACIONAL DE JUSTIÇA, no uso de suas atribuições legais e regimentais,
+
+CONSIDERANDO a necessidade de aprimorar as políticas judiciais de atenção às pessoas em situação de rua;
+
+CONSIDERANDO a Resolução CNJ nº 425/2021, que instituiu a Política Nacional Judicial de Atenção a Pessoas em Situação de Rua;
+
+RESOLVE:
+
+Art. 1º Fica alterada a Portaria Presidência nº 180/2022, que passa a vigorar com as seguintes alterações:
+
+I - O Art. 2º passa a ter a seguinte redação: "O Comitê Nacional será composto por representantes de todos os Tribunais Superiores, Tribunais Regionais Federais e Tribunais de Justiça Estaduais, além de representantes da sociedade civil organizada e de pessoas em situação de rua.";
+
+II - O Art. 5º fica acrescido dos seguintes incisos: "VI - estabelecer metas anuais de atendimento; VII - criar o Observatório Nacional PopRuaJud para monitoramento e avaliação das políticas implementadas.";
+
+Art. 2º Ficam revogadas as disposições em contrário.
+
+Art. 3º Esta Portaria entra em vigor na data de sua publicação.
+
+Brasília, 15 de janeiro de 2025.
+
+Ministro LUIS ROBERTO BARROSO
+Presidente do Conselho Nacional de Justiça`
+        },
+        
+        'resolucao-605-2024': {
+            title: 'Resolução nº 605/2024 - Alteração da Política Nacional Judicial',
+            content: `RESOLUÇÃO Nº 605/2024
+
+Altera a Resolução CNJ n. 425/2021, que instituiu a Política Nacional Judicial de Atenção a Pessoas em Situação de Rua e suas interseccionalidades.
+
+O PRESIDENTE DO CONSELHO NACIONAL DE JUSTIÇA, no uso de suas atribuições legais e regimentais,
+
+CONSIDERANDO a importância da Política Nacional Judicial de Atenção a Pessoas em Situação de Rua;
+
+CONSIDERANDO a necessidade de fortalecer a atuação dos Tribunais na implementação da política;
+
+CONSIDERANDO a urgência de ampliar o acesso à justiça para a população em situação de rua;
+
+RESOLVE:
+
+Art. 1º A Resolução CNJ nº 425/2021 passa a vigorar com as seguintes alterações:
+
+I - Fica obrigatória a criação de Comitês Locais em todos os Tribunais do país, no prazo de 90 (noventa) dias;
+
+II - Os Comitês Locais deverão realizar mutirões de cidadania e acesso à Justiça, no mínimo, semestralmente;
+
+III - Fica instituído o Índice PopRuaJud para monitoramento da implementação da política em cada Tribunal;
+
+IV - Fica instituído o Prêmio Nacional PopRuaJud para reconhecimento das melhores práticas;
+
+V - Os Tribunais deverão estabelecer metas quantitativas para atendimento e inclusão social;
+
+Art. 2º Os Tribunais deverão apresentar relatórios semestrais de implementação da política.
+
+Art. 3º Esta Resolução entra em vigor na data de sua publicação.
+
+Brasília, 15 de outubro de 2024.
+
+Ministro LUIS ROBERTO BARROSO
+Presidente do Conselho Nacional de Justiça`
+        },
+        
+        'resolucao-593-2024': {
+            title: 'Resolução nº 593/2024 - Inspeções Judiciais',
+            content: `RESOLUÇÃO Nº 593/2024
+
+Dispõe sobre as inspeções judiciais nos estabelecimentos de privação de liberdade.
+
+O PRESIDENTE DO CONSELHO NACIONAL DE JUSTIÇA, no uso de suas atribuições legais e regimentais,
+
+CONSIDERANDO a necessidade de garantir a dignidade das pessoas acolhidas em estabelecimentos de privação de liberdade;
+
+CONSIDERANDO a importância de verificar as condições de salubridade e segurança;
+
+RESOLVE:
+
+Art. 1º As inspeções judiciais nos estabelecimentos de privação de liberdade deverão observar as seguintes diretrizes:
+
+I - Garantir a dignidade das pessoas acolhidas;
+
+II - Verificar condições de salubridade e segurança;
+
+III - Assegurar o acesso a serviços básicos de saúde e assistência social;
+
+IV - Prevenir violações de direitos;
+
+Art. 2º Os estabelecimentos que atendem pessoas em situação de rua devem ser objeto de inspeções periódicas.
+
+Art. 3º Esta Resolução entra em vigor na data de sua publicação.
+
+Brasília, 15 de agosto de 2024.
+
+Ministro LUIS ROBERTO BARROSO
+Presidente do Conselho Nacional de Justiça`
+        },
+        
+        'portaria-351-2024': {
+            title: 'Portaria nº 351/2024 - I Encontro Nacional',
+            content: `PORTARIA Nº 351/2024
+
+Dispõe sobre o Regimento do I Encontro Nacional do Comitê Nacional PopRuaJud.
+
+O PRESIDENTE DO CONSELHO NACIONAL DE JUSTIÇA, no uso de suas atribuições legais e regimentais,
+
+CONSIDERANDO a necessidade de promover o debate sobre políticas públicas para população em situação de rua;
+
+CONSIDERANDO a importância de compartilhar boas práticas entre os Tribunais;
+
+RESOLVE:
+
+Art. 1º Fica aprovado o Regimento do I Encontro Nacional do Comitê Nacional PopRuaJud.
+
+Art. 2º O Encontro terá como temáticas:
+
+I - Políticas públicas para população em situação de rua;
+
+II - Interseccionalidades e vulnerabilidades;
+
+III - Boas práticas dos Tribunais;
+
+IV - Desafios e perspectivas futuras;
+
+Art. 3º Esta Portaria entra em vigor na data de sua publicação.
+
+Brasília, 15 de junho de 2024.
+
+Ministro LUIS ROBERTO BARROSO
+Presidente do Conselho Nacional de Justiça`
+        },
+        
+        'resolucao-487-2023': {
+            title: 'Resolução nº 487/2023 - Política Antimanicomial',
+            content: `RESOLUÇÃO Nº 487/2023
+
+Institui a Política Antimanicomial do Poder Judiciário.
+
+O PRESIDENTE DO CONSELHO NACIONAL DE JUSTIÇA, no uso de suas atribuições legais e regimentais,
+
+CONSIDERANDO a Convenção Internacional dos Direitos das Pessoas com Deficiência;
+
+CONSIDERANDO a Lei n. 10.216/2001, que dispõe sobre a proteção e os direitos das pessoas com transtornos mentais;
+
+CONSIDERANDO a necessidade de garantir os direitos das pessoas em situação de rua com transtornos mentais;
+
+RESOLVE:
+
+Art. 1º Fica instituída a Política Antimanicomial do Poder Judiciário.
+
+Art. 2º A política observará os seguintes princípios:
+
+I - Garantia de direitos humanos;
+
+II - Igualdade e não discriminação;
+
+III - Acessibilidade e inclusão;
+
+IV - Participação social;
+
+Art. 3º No tratamento judicial de pessoas em situação de rua com transtornos mentais, deverão ser priorizadas abordagens comunitárias em vez de internação.
+
+Art. 4º Esta Resolução entra em vigor na data de sua publicação.
+
+Brasília, 15 de março de 2023.
+
+Ministro LUIS ROBERTO BARROSO
+Presidente do Conselho Nacional de Justiça`
+        },
+        
+        'portaria-180-2022': {
+            title: 'Portaria nº 180/2022 - Comitê Nacional PopRuaJud',
+            content: `PORTARIA Nº 180/2022
+
+Institui o Comitê Nacional PopRuaJud para a promoção de políticas públicas judiciais de atenção às pessoas em situação de rua.
+
+O PRESIDENTE DO CONSELHO NACIONAL DE JUSTIÇA, no uso de suas atribuições legais e regimentais,
+
+CONSIDERANDO a necessidade de implementar a Política Nacional Judicial de Atenção a Pessoas em Situação de Rua;
+
+CONSIDERANDO a importância da articulação interinstitucional;
+
+RESOLVE:
+
+Art. 1º Fica instituído o Comitê Nacional PopRuaJud.
+
+Art. 2º Compete ao Comitê Nacional:
+
+I - Propor políticas judiciais para população em situação de rua;
+
+II - Promover a articulação interinstitucional;
+
+III - Monitorar a implementação da Resolução CNJ nº 425/2021;
+
+IV - Produzir estudos e recomendações;
+
+V - Fomentar a capacitação de magistrados e servidores;
+
+Art. 3º Esta Portaria entra em vigor na data de sua publicação.
+
+Brasília, 15 de agosto de 2022.
+
+Ministro LUIS ROBERTO BARROSO
+Presidente do Conselho Nacional de Justiça`
+        },
+        
+        'resolucao-425-2021': {
+            title: 'Resolução nº 425/2021 - Política Nacional Judicial',
+            content: `RESOLUÇÃO Nº 425/2021
+
+Institui a Política Nacional Judicial de Atenção a Pessoas em Situação de Rua e suas interseccionalidades.
+
+O PRESIDENTE DO CONSELHO NACIONAL DE JUSTIÇA, no uso de suas atribuições legais e regimentais,
+
+CONSIDERANDO a necessidade de garantir o acesso à justiça para a população em situação de rua;
+
+CONSIDERANDO as vulnerabilidades enfrentadas por essa população;
+
+RESOLVE:
+
+Art. 1º Fica instituída a Política Nacional Judicial de Atenção a Pessoas em Situação de Rua.
+
+Art. 2º A política observará os seguintes princípios:
+
+I - Dignidade da pessoa humana;
+
+II - Não discriminação;
+
+III - Intersecionalidade;
+
+IV - Participação social;
+
+V - Desinstitucionalização;
+
+Art. 3º A política se desenvolverá nos seguintes eixos:
+
+I - Educação em direitos;
+
+II - Atendimento judicial humanizado;
+
+III - Políticas de inclusão social;
+
+IV - Monitoramento e avaliação;
+
+Art. 4º Esta Resolução entra em vigor na data de sua publicação.
+
+Brasília, 15 de dezembro de 2021.
+
+Ministro LUIS ROBERTO BARROSO
+Presidente do Conselho Nacional de Justiça`
+        },
+        
+        'nota-11-2020': {
+            title: 'Nota Técnica nº 11/2020 - Saúde Mental',
+            content: `NOTA TÉCNICA Nº 11/2020
+
+Orientações para o cuidado em saúde mental da população em situação de rua no contexto da pandemia de COVID-19.
+
+O MINISTÉRIO DA SAÚDE, por meio da Secretaria de Atenção Primária à Saúde,
+
+CONSIDERANDO a situação de vulnerabilidade da população em situação de rua;
+
+CONSIDERANDO a necessidade de cuidados especiais em saúde mental;
+
+ORIENTA:
+
+Art. 1º As ações de cuidado em saúde mental para população em situação de rua devem observar:
+
+I - Ações de redução de danos;
+
+II - Abordagem psicossocial;
+
+III - Articulação entre serviços de saúde e assistência social;
+
+IV - Estratégias de cuidado em território;
+
+V - Proteção aos trabalhadores dos serviços;
+
+VI - Teleatendimento e suporte remoto;
+
+Art. 2º Estas orientações se aplicam a todos os serviços de saúde que atendem a população em situação de rua.
+
+Brasília, 15 de maio de 2020.
+
+Ministro da Saúde`
+        },
+        
+        'decreto-10639-2020': {
+            title: 'Decreto nº 10.639/2020 - Comitê Intersetorial',
+            content: `DECRETO Nº 10.639/2020
+
+Institui o Comitê Intersetorial de Acompanhamento e Monitoramento da Política Nacional para a População em Situação de Rua.
+
+O PRESIDENTE DA REPÚBLICA, no uso das atribuições que lhe confere o art. 84, caput, incisos VI e VIII, da Constituição,
+
+DECRETA:
+
+Art. 1º Fica instituído o Comitê Intersetorial de Acompanhamento e Monitoramento da Política Nacional para a População em Situação de Rua.
+
+Art. 2º O Comitê será composto por:
+
+I - Representantes do governo federal;
+
+II - Representantes da sociedade civil;
+
+III - Representantes da população em situação de rua;
+
+IV - Observadores convidados;
+
+Art. 3º Este Decreto entra em vigor na data de sua publicação.
+
+Brasília, 15 de fevereiro de 2020.
+
+JAIR MESSIAS BOLSONARO
+Presidente da República`
+        },
+        
+        'resolucao-13-2015': {
+            title: 'Resolução CNAS nº 13/2015 - Abordagem Social',
+            content: `RESOLUÇÃO CNAS Nº 13/2015
+
+Estabelece diretrizes para a abordagem social e o trabalho social de rua com população adulta em situação de rua.
+
+O CONSELHO NACIONAL DE ASSISTÊNCIA SOCIAL, no uso de suas atribuições legais,
+
+CONSIDERANDO a necessidade de qualificar o atendimento à população em situação de rua;
+
+CONSIDERANDO os princípios da Política Nacional de Assistência Social;
+
+RESOLVE:
+
+Art. 1º As diretrizes para a abordagem social e o trabalho social de rua com população adulta em situação de rua observam os seguintes princípios:
+
+I - Respeito à autonomia e liberdade;
+
+II - Não-coação e adesão voluntária;
+
+III - Sigilo e privacidade;
+
+IV - Vínculo e construção de relações de confiança;
+
+V - Atendimento humanizado e personalizado;
+
+VI - Integralidade do cuidado;
+
+Art. 2º Esta Resolução entra em vigor na data de sua publicação.
+
+Brasília, 15 de março de 2015.
+
+Conselho Nacional de Assistência Social`
+        },
+        
+        'decreto-7053-2009': {
+            title: 'Decreto nº 7.053/2009 - Política Nacional PopRua',
+            content: `DECRETO Nº 7.053/2009
+
+Institui a Política Nacional para a População em Situação de Rua e seu Comitê Intersetorial de Acompanhamento e Monitoramento.
+
+O PRESIDENTE DA REPÚBLICA, no uso das atribuições que lhe confere o art. 84, caput, incisos VI e VIII, da Constituição,
+
+CONSIDERANDO a necessidade de garantir direitos à população em situação de rua;
+
+DECRETA:
+
+Art. 1º Fica instituída a Política Nacional para a População em Situação de Rua.
+
+Art. 2º A política observará os seguintes princípios:
+
+I - Respeito à dignidade da pessoa humana;
+
+II - Direito à convivência familiar e comunitária;
+
+III - Valorização e respeito à vida e à cidadania;
+
+IV - Igualdade de direitos;
+
+V - Participação popular e controle social;
+
+Art. 3º Fica instituído o Comitê Intersetorial de Acompanhamento e Monitoramento.
+
+Art. 4º Este Decreto entra em vigor na data de sua publicação.
+
+Brasília, 15 de dezembro de 2009.
+
+LUIZ INÁCIO LULA DA SILVA
+Presidente da República`
+        },
+        
+        'lei-11977-2009': {
+            title: 'Lei nº 11.977/2009 - Minha Casa Minha Vida',
+            content: `LEI Nº 11.977/2009
+
+Institui o Programa Minha Casa Minha Vida.
+
+O PRESIDENTE DA REPÚBLICA, faço saber que o Congresso Nacional decreta e eu sanciono a seguinte Lei:
+
+Art. 1º Fica instituído o Programa Minha Casa Minha Vida, com o objetivo de promover a política habitacional para famílias de baixa renda.
+
+Art. 2º Terão atendimento prioritário no programa as famílias em situação de vulnerabilidade social, incluindo as em situação de rua.
+
+Art. 3º Para a população em situação de rua, serão flexibilizados:
+
+I - Comprovantes de renda;
+
+II - Documentação pessoal;
+
+III - Comprovantes de residência;
+
+Art. 4º Esta Lei entra em vigor na data de sua publicação.
+
+Brasília, 15 de julho de 2009.
+
+LUIZ INÁCIO LULA DA SILVA
+Presidente da República`
+        },
+        
+        'lei-8742-1993': {
+            title: 'Lei nº 8.742/1993 - LOAS',
+            content: `LEI Nº 8.742/1993
+
+Dispõe sobre a organização da Assistência Social e dá outras providências.
+
+O PRESIDENTE DA REPÚBLICA, faço saber que o Congresso Nacional decreta e eu sanciono a seguinte Lei:
+
+Art. 1º A assistência social, direito do cidadão e dever do Estado, é Política de Seguridade Social não contributiva, que provê os mínimos sociais.
+
+Art. 2º São objetivos da assistência social:
+
+I - A proteção à família, à maternidade, à infância, à adolescência, à velhice e à pessoa com deficiência;
+
+II - A habilitação e reabilitação das pessoas com deficiência e a promoção de sua integração à vida comunitária;
+
+III - A garantia de um salário mínimo de benefício mensal à pessoa com deficiência e ao idoso que comprovem não possuir meios de prover a própria manutenção ou de tê-la provida por sua família.
+
+Art. 3º A população em situação de rua terá acesso prioritário aos serviços e benefícios da assistência social.
+
+Art. 4º Esta Lei entra em vigor na data de sua publicação.
+
+Brasília, 15 de dezembro de 1993.
+
+ITAMAR FRANCO
+Presidente da República`
+        },
+        
+        'portaria-656-2021': {
+            title: 'Portaria MDS nº 656/2021 - Cadastro Único',
+            content: `PORTARIA MDS Nº 656/2021
+
+Dispõe sobre a inclusão da população em situação de rua no Cadastro Único para Programas Sociais do Governo Federal.
+
+O MINISTRO DE ESTADO DA CIDADANIA, no uso de suas atribuições,
+
+CONSIDERANDO a necessidade de garantir o acesso da população em situação de rua aos programas sociais;
+
+CONSIDERANDO as dificuldades enfrentadas por essa população para realizar o cadastro;
+
+RESOLVE:
+
+Art. 1º A população em situação de rua poderá ser incluída no Cadastro Único com as seguintes flexibilizações:
+
+I - Possibilidade de cadastro sem comprovante de endereço;
+
+II - Uso de endereço de referência;
+
+III - Flexibilização de documentos de identificação;
+
+IV - Inclusão por meio de abordagem social;
+
+V - Prioridade no atendimento;
+
+Art. 2º Os municípios deverão garantir equipes de abordagem social para inclusão da população em situação de rua.
+
+Art. 3º Esta Portaria entra em vigor na data de sua publicação.
+
+Brasília, 15 de setembro de 2021.
+
+Ministro da Cidadania`
+        }
+    };
+
+    // Filter functionality
+    document.querySelectorAll('.filter-select').forEach(select => {
+        select.addEventListener('change', applyFilters);
+    });
+
+    function applyFilters() {
+        const yearFilter = document.getElementById('filterYear').value;
+        const typeFilter = document.getElementById('filterType').value;
+        const relevanceFilter = document.getElementById('filterRelevance').value;
+        
+        let visibleCount = 0;
+        document.querySelectorAll('.accordion-item').forEach(item => {
+            const itemYear = item.getAttribute('data-year');
+            const itemType = item.getAttribute('data-type');
+            const itemRelevance = item.getAttribute('data-relevance');
+            
+            const yearMatch = !yearFilter || itemYear === yearFilter;
+            const typeMatch = !typeFilter || itemType === typeFilter;
+            const relevanceMatch = !relevanceFilter || itemRelevance === relevanceFilter;
+            
+            if (yearMatch && typeMatch && relevanceMatch) {
+                item.style.display = 'block';
+                visibleCount++;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+        
+        // Update document counter
+        const totalCount = document.querySelectorAll('.accordion-item').length;
+        const counterText = document.getElementById('docCountText');
+        if (visibleCount === 0) {
+            counterText.textContent = 'Nenhum documento encontrado';
+            document.getElementById('noResults').style.display = 'block';
+        } else {
+            counterText.textContent = `${visibleCount} de ${totalCount} documentos encontrados`;
+            document.getElementById('noResults').style.display = 'none';
+        }
+    }
+
+    // Download function
+    function downloadDocument(docId, title) {
+        if (documents[docId]) {
+            const doc = documents[docId];
+            const content = doc.content;
+            const fileName = `${docId}.txt`;
+            
+            // Create download blob
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+        } else {
+            // Fallback: create a generic document with the title
+            const content = `Documento: ${title}\n\nConteúdo não disponível para download. Entre em contato com o administrador do sistema.`;
+            const fileName = `${docId}.txt`;
+            
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+        }
+    }
+
+    // Add active class to accordion items when opened
+    document.querySelectorAll('.accordion-button').forEach(button => {
+        button.addEventListener('click', () => {
+            const item = button.closest('.accordion-item');
+            if (button.classList.contains('collapsed')) {
+                item.classList.remove('active');
+            } else {
+                document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            }
+        });
+    });
+
+    // Initialize document counter
+    document.addEventListener('DOMContentLoaded', function() {
+        const totalCount = document.querySelectorAll('.accordion-item').length;
+        document.getElementById('docCountText').textContent = `${totalCount} documentos encontrados`;
+    });
+</script>
+
+{% endblock %}

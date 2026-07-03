@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <h2 class="login-title">Login</h2>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" class="login-form">
+        {% csrf_token %}
+
+        <!-- Usuário -->
+        <div class="form-group">
+            <label for="username">Usuário:</label>
+            <input type="text" id="username" name="username" placeholder="Digite seu usuário" required>
+        </div>
+
+        <!-- Senha -->
+        <div class="form-group">
+            <label for="password">Senha:</label>
+            <input type="password" id="password" name="password" placeholder="Digite sua senha" required>
+        </div>
+
+        <!-- Tipo de usuário -->
+        <div class="form-group">
+            <label for="user_type">Tipo de Usuário:</label>
+            <select id="user_type" name="user_type" required>
+                <option value="">Selecione...</option>
+                <option value="SEAS">SEAS</option>
+                <option value="REDE_SOCIOASSISTENCIAL">Rede Socioassistencial</option>
+                <option value="COMUNIDADE">Comunidade</option>
+            </select>
+        </div>
+
+        <!-- Lembrar-me -->
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="remember_me" name="remember_me">
+            <label for="remember_me">Lembrar-me</label>
+        </div>
+
+        <!-- Botão Entrar -->
+        <div class="form-group">
+            <button type="submit" class="btn-login">Entrar</button>
+        </div>
+    </form>
+</div>
+
+<style>
+/* Estilo centralizado e moderno */
+.login-wrapper {
+    max-width: 400px;
+    margin: 60px auto;
+    padding: 30px 25px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.login-title {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 24px;
+    color: #2c3e50;
+}
+
+.messages {
+    margin-bottom: 15px;
+}
+
+.messages .message {
+    color: #e74c3c;
+    font-size: 14px;
+}
+
+.login-form .form-group {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.login-form input[type="text"],
+.login-form input[type="password"],
+.login-form select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.checkbox-group {
+    flex-direction: row;
+    align-items: center;
+}
+
+.checkbox-group input[type="checkbox"] {
+    margin-right: 8px;
+}
+
+.btn-login {
+    width: 100%;
+    padding: 12px;
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.btn-login:hover {
+    background-color: #0056b3;
+}
+
+@media (max-width: 480px) {
+    .login-wrapper {
+        margin: 40px 15px;
+        padding: 25px 15px;
+    }
+}
+</style>
+{% endblock %}

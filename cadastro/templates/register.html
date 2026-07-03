@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Registrar Usuário - SEAS Sarandi{% endblock %}
+
+{% block content %}
+<style>
+    .register-container {
+        max-width: 400px;
+        margin: 50px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+    .register-container h2 {
+        color: #ff9800;
+        margin-bottom: 20px;
+    }
+    .form-group {
+        margin-bottom: 15px;
+        text-align: left;
+    }
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+    }
+    .btn-register {
+        background-color: #ff9800;
+        color: white;
+        padding: 10px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        width: 100%;
+        font-size: 16px;
+    }
+    .btn-register:hover {
+        background-color: #e68900;
+    }
+</style>
+
+<div class="register-container">
+    <h2>Registrar Novo Usuário</h2>
+
+    {% if messages %}
+        <ul>
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="id_username">Usuário</label>
+            {{ form.username }}
+        </div>
+        <div class="form-group">
+            <label for="id_email">E-mail</label>
+            {{ form.email }}
+        </div>
+        <div class="form-group">
+            <label for="id_password1">Senha</label>
+            {{ form.password1 }}
+        </div>
+        <div class="form-group">
+            <label for="id_password2">Confirme a Senha</label>
+            {{ form.password2 }}
+        </div>
+        <div class="form-group">
+            <label for="id_user_type">Tipo de Usuário</label>
+            <select name="user_type" class="form-control" id="id_user_type">
+                <option value="rede_seguranca">Rede de Segurança</option>
+                <option value="seas">SEAS</option>
+                <option value="visitantes">Visitantes</option>
+            </select>
+        </div>
+        <button type="submit" class="btn-register">Registrar</button>
+    </form>
+    <p>Já tem uma conta? <a href="{% url 'login' %}">Faça login aqui</a>.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,638 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+:root {
+  --primary-color: #2c3e50;
+  --secondary-color: #3498db;
+  --accent-color: #e74c3c;
+  --light-bg: #f9f9f9;
+  --dark-text: #333;
+  --medium-text: #555;
+  --light-text: #777;
+  --border-color: #e0e0e0;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --border-radius: 6px;
+  --border-radius-sm: 4px;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+/* ==================== IMPRESSÃO ==================== */
+@media print {
+  /* Configurações gerais da página */
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  body {
+    font-family: 'Arial', sans-serif;
+    font-size: 12pt;
+    line-height: 1.5;
+    color: var(--dark-text);
+    background: white !important;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Oculta elementos que não devem aparecer no PDF */
+  .no-print,
+  nav,
+  .menu,
+  .navbar,
+  .sidebar,
+  .btn-group,
+  .btn {
+    display: none !important;
+  }
+
+  /* Remove posições fixas que sobrepõem conteúdo */
+  * {
+    position: static !important;
+  }
+
+  /* Container principal */
+  .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Cabeçalho */
+  .header {
+    text-align: center;
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-md);
+    border-bottom: 2px solid var(--primary-color);
+  }
+
+  .header h1 {
+    color: var(--primary-color);
+    font-size: 24pt;
+    margin-bottom: var(--space-sm);
+  }
+
+  .header .subtitle {
+    color: var(--medium-text);
+    font-size: 14pt;
+  }
+
+  .foto-container {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.foto-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: zoom-in;
+    transition: transform 0.3s ease;
+}
+
+.no-photo {
+    color: #888;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* --- Modal do zoom --- */
+.modal-foto {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0; top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-foto img {
+    max-width: 90%;
+    max-height: 90%;
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    animation: zoomIn 0.3s ease;
+}
+
+@keyframes zoomIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal-foto.close {
+    animation: zoomOut 0.2s ease forwards;
+}
+
+@keyframes zoomOut {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.7); }
+}
+
+  /* Seções de dados */
+  .section {
+    page-break-inside: avoid;
+    margin-bottom: var(--space-xl);
+    clear: both;
+  }
+
+  .section-title {
+    background-color: var(--primary-color);
+    color: white;
+    padding: var(--space-sm) var(--space-md);
+    font-size: 14pt;
+    font-weight: bold;
+    border-radius: var(--border-radius-sm);
+    margin-bottom: var(--space-md);
+    page-break-after: avoid;
+  }
+
+  /* Campos de informações */
+  .field-grid {
+    display: grid;
+    grid-template-columns: 30% 70%;
+    gap: var(--space-sm) var(--space-md);
+    margin-bottom: var(--space-md);
+  }
+
+  .field-label {
+    font-weight: bold;
+    color: var(--primary-color);
+    text-align: right;
+    padding-right: var(--space-md);
+  }
+
+  .field-value {
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px dotted var(--border-color);
+    color: var(--dark-text);
+  }
+
+  .empty-value {
+    color: var(--light-text);
+    font-style: italic;
+  }
+
+  /* Observações */
+  .observations {
+    background-color: var(--light-bg);
+    padding: var(--space-md);
+    border-radius: var(--border-radius-sm);
+    border-left: 4px solid var(--secondary-color);
+    margin-top: var(--space-md);
+  }
+
+  /* Rodapé */
+  .footer {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--border-color);
+    font-size: 10pt;
+    color: var(--light-text);
+    text-align: center;
+  }
+
+  /* Evita que tabelas e títulos quebrem entre páginas */
+  table {
+    page-break-inside: avoid;
+  }
+
+  h1, h2, h3 {
+    page-break-after: avoid;
+  }
+}
+
+
+/* ==================== TELA ==================== */
+@media screen {
+  body {
+    background-color: #f5f7fa;
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    color: var(--dark-text);
+  }
+
+  .container {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-md);
+    padding: var(--space-xl);
+    margin: var(--space-xl) auto;
+    max-width: 800px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: var(--space-xl);
+  }
+
+  .header h1 {
+    color: var(--primary-color);
+    font-size: 28px;
+    margin-bottom: var(--space-sm);
+  }
+
+  .header .subtitle {
+    color: var(--medium-text);
+    font-size: 16px;
+  }
+
+  .foto-container {
+    float: right;
+    width: 150px;
+    margin-left: var(--space-lg);
+    margin-bottom: var(--space-lg);
+    text-align: center;
+  }
+
+  .foto-container img {
+    width: 100%;
+    height: auto;
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    transition: transform 0.3s ease;
+  }
+
+  .foto-container img:hover {
+    transform: scale(1.03);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .no-photo {
+    border: 2px dashed var(--border-color);
+    padding: var(--space-lg);
+    color: var(--light-text);
+    font-style: italic;
+    border-radius: var(--border-radius);
+  }
+
+  .section {
+    clear: both;
+    margin-bottom: var(--space-xl);
+  }
+
+  .section-title {
+    background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: var(--space-sm) var(--space-md);
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: var(--border-radius);
+    margin-bottom: var(--space-md);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-title::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 100%);
+    transform: translateX(-100%);
+    animation: shimmer 2s infinite;
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: var(--space-sm) var(--space-md);
+    margin-bottom: var(--space-md);
+  }
+
+  .field-label {
+    font-weight: 600;
+    color: var(--primary-color);
+    text-align: right;
+    padding-right: var(--space-md);
+  }
+
+  .field-value {
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px dashed var(--border-color);
+    color: var(--dark-text);
+  }
+
+  .empty-value {
+    color: var(--light-text);
+    font-style: italic;
+  }
+
+  .observations {
+    background-color: var(--light-bg);
+    padding: var(--space-md);
+    border-radius: var(--border-radius-sm);
+    border-left: 4px solid var(--secondary-color);
+    margin-top: var(--space-md);
+  }
+
+  .btn-group {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-md);
+    margin-top: var(--space-xl);
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: var(--space-sm) var(--space-md);
+    font-size: 14px;
+    border-radius: var(--border-radius);
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: white;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+    min-width: 140px;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-primary { background-color: var(--primary-color); }
+  .btn-primary:hover { background-color: #1a252f; }
+  .btn-secondary { background-color: var(--medium-text); }
+  .btn-secondary:hover { background-color: #444; }
+
+  .btn svg {
+    margin-right: 8px;
+    width: 16px;
+    height: 16px;
+  }
+
+  @keyframes shimmer {
+    100% { transform: translateX(100%); }
+  }
+}
+</style>
+
+<div class="container">
+    <div class="header">
+        <h1>FICHA DE USUÁRIOS DO SERVIÇO ESPECIALIZADO EM ABORDAGEM SOCIAL - SEAS</h1>
+        <div class="subtitle">Identificação Completa</div>
+    </div>
+
+
+<div class="foto-container">
+    {% if pessoa.foto %}
+        <img src="{{ pessoa.foto.url }}" alt="Foto de {{ pessoa.nome_completo }}" class="foto" id="fotoPessoa">
+    {% else %}
+        <div class="no-photo">Sem foto disponível</div>
+    {% endif %}
+</div>
+
+<!-- Modal para zoom -->
+<div id="modalFoto" class="modal-foto">
+    <img id="imagemAmpliada" src="" alt="Zoom da foto">
+</div>
+
+<style>
+/* Container da foto */
+.foto-container {
+    display: inline-block;
+    cursor: pointer;
+    position: relative;
+}
+
+/* Imagem da pessoa */
+.foto {
+    max-width: 200px;
+    border-radius: 10px;
+    transition: transform 0.3s ease;
+}
+.foto:hover {
+    transform: scale(1.05);
+}
+
+/* Modal */
+.modal-foto {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+/* Mostrar modal */
+.modal-foto.show {
+    display: flex;
+    opacity: 1;
+}
+
+/* Fechar modal com animação */
+.modal-foto.close {
+    opacity: 0;
+}
+
+/* Imagem ampliada */
+#imagemAmpliada {
+    max-width: 90%;
+    max-height: 90%;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    transition: transform 0.3s ease;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const foto = document.getElementById("fotoPessoa");
+    const modal = document.getElementById("modalFoto");
+    const imagemAmpliada = document.getElementById("imagemAmpliada");
+
+    if (foto) {
+        foto.addEventListener("click", () => {
+            imagemAmpliada.src = foto.src;
+            modal.classList.add("show");
+        });
+    }
+
+    modal.addEventListener("click", () => {
+        modal.classList.add("close");
+        setTimeout(() => {
+            modal.classList.remove("show", "close");
+        }, 300);
+    });
+});
+</script>
+
+    <!-- ==================== SEÇÕES ==================== -->
+
+    <div class="section">
+    <div class="section-title">DADOS PESSOAIS</div>
+    <div class="field-grid">
+        <div class="field-label">Nome Completo:</div>
+        <div class="field-value">{{ pessoa.nome_completo|title }}</div>
+
+        <div class="field-label">Apelido/Nome Social:</div>
+        <div class="field-value">
+            {% if pessoa.apelido %}
+                {{ pessoa.apelido|title }}
+            {% else %}
+                <span class="empty-value">Não informado</span>
+            {% endif %}
+        </div>
+
+        <div class="field-label">Data de Nascimento:</div>
+        <div class="field-value">
+            {% if pessoa.data_nascimento %}
+                {{ pessoa.data_nascimento|date:"d/m/Y" }} ({{ pessoa.calcular_idade }} anos)
+            {% else %}
+                <span class="empty-value">Não informado</span>
+            {% endif %}
+        </div>
+
+        <div class="field-label">CPF:</div>
+        <div class="field-value">
+            {% if pessoa.cpf %}
+                {{ pessoa.cpf|slice:':3' }}.{{ pessoa.cpf|slice:'3:6' }}.{{ pessoa.cpf|slice:'6:9' }}-{{ pessoa.cpf|slice:'9:' }}
+            {% else %}
+                <span class="empty-value">Não informado</span>
+            {% endif %}
+        </div>
+
+        <div class="field-label">NIS:</div>
+        <div class="field-value">
+            {% if pessoa.nis %}
+                {{ pessoa.nis }}
+            {% else %}
+                <span class="empty-value">Não informado</span>
+            {% endif %}
+        </div>
+
+        <div class="field-label">Sexo:</div>
+        <div class="field-value">
+            {% if pessoa.sexo %}
+                {{ pessoa.get_sexo_display }}
+            {% else %}
+                <span class="empty-value">Não informado</span>
+            {% endif %}
+        </div>
+
+        <div class="field-label">Traços Físicos:</div>
+        <div class="field-value">
+            {% if pessoa.tracos_fisicos %}
+                {{ pessoa.tracos_fisicos|title }}
+            {% else %}
+                <span class="empty-value">Não informado</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
+    <div class="section">
+        <div class="section-title">ORIGEM E APOIO FAMILIAR</div>
+        <div class="field-grid">
+            <div class="field-label">Cidade de Origem:</div>
+            <div class="field-value">{% if pessoa.cidade_origem %}{{ pessoa.cidade_origem|title }}{% else %}<span class="empty-value">Não informado</span>{% endif %}</div>
+
+            <div class="field-label">Motivo Situação de Rua:</div>
+            <div class="field-value">{% if pessoa.motivos_situacao_rua %}{{ pessoa.motivos_situacao_rua|title }}{% else %}<span class="empty-value">Não informado</span>{% endif %}</div>
+
+            <div class="field-label">Frequência de contato Familiar:</div>
+            <div class="field-value">{% if pessoa.contato_familiar %}{{ pessoa.contato_familiar|title }}{% else %}<span class="empty-value">Não informado</span>{% endif %}</div>
+
+            <div class="field-label">Contato Familiar:</div>
+            <div class="field-value">{% if pessoa.contato_familiar_nome %}{{ pessoa.contato_familiar_nome|title }}{% else %}<span class="empty-value">Não informado</span>{% endif %}</div>
+
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">BENEFÍCIOS SOCIAIS</div>
+        <div class="field-grid">
+            <div class="field-label">Cadastro Único:</div>
+            <div class="field-value">{{ pessoa.cadastro_unico|yesno:"Sim,Não" }}</div>
+
+            <div class="field-label">Bolsa Família:</div>
+            <div class="field-value">{{ pessoa.bolsa_familia|yesno:"Sim,Não" }}</div>
+
+            <div class="field-label">BPC/LOAS:</div>
+            <div class="field-value">{{ pessoa.bpc_loas|yesno:"Sim,Não" }}</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">DADOS SOCIAIS</div>
+        <div class="field-grid">
+            <div class="field-label">Escolaridade:</div>
+            <div class="field-value">{% if pessoa.escolaridade %}{{ pessoa.escolaridade|title }}{% else %}<span class="empty-value">Não informado</span>{% endif %}</div>
+
+            <div class="field-label">Estado Civil:</div>
+            <div class="field-value">{% if pessoa.estado_civil %}{{ pessoa.estado_civil|title }}{% else %}<span class="empty-value">Não informado</span>{% endif %}</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">OBSERVAÇÕES</div>
+        <div class="observations">
+            {% if pessoa.observacoes %}
+                {{ pessoa.observacoes|linebreaksbr }}
+            {% else %}
+                <span class="empty-value">Nenhuma observação registrada</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="field-grid">
+            <div class="field-label">Data de Cadastro:</div>
+            <div class="field-value">{{ pessoa.data_cadastro|date:"d/m/Y" }}</div>
+
+            <div class="field-value">{{ pessoa.data_atualizacao|date:"d/m/Y" }}</div>
+        </div>
+    </div>
+
+    <div class="footer no-print">
+        Sistema de Eletrônico Social - Gerado em {% now "d/m/Y H:i" %}
+    </div>
+
+    <!-- BOTÕES -->
+    <div class="btn-group no-print">
+        <a href="{% url 'banco_dados' %}" class="btn btn-secondary">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L6.707 7l4.647 4.646a.5.5 0 0 1-.708.708l-5-5a.5.5 0 0 1 0-.708l5-5a.5.5 0 0 1 .708 0z"/>
+            </svg>
+            Voltar
+        </a>
+        <button onclick="window.print()" class="btn btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M5 1a2 2 0 0 0-2 2v1h10V3a2 2 0 0 0-2-2H5zm6 8H5a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1z"/>
+                <path d="M0 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2H2a2 2 0 0 1-2-2V7zm2.5 1a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/>
+            </svg>
+            Imprimir Ficha
+        </button>
+    </div>
+</div>
+{% endblock %}

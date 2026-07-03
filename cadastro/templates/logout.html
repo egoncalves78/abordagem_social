@@ -1,0 +1,40 @@
+{% load static %}  <!-- Carrega as tags estáticas do Django -->
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logout - Serviço Especializado em Abordagem Social</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+
+<body>
+    <!-- Cabeçalho -->
+    <header class="header">
+        <h1>Serviço Especializado em Abordagem Social</h1>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main>
+        <div class="logout-message">
+            <h2>Você foi desconectado com sucesso!</h2>
+            <p>Obrigado por utilizar o nosso serviço. Você será redirecionado para a página inicial em breve.</p>
+            <p><i class="fa-solid fa-sign-out-alt"></i></p>
+
+            <!-- Redirecionamento automático após 3 segundos -->
+            <meta http-equiv="refresh" content="3; url={% url 'pagina_inicial' %}" />
+
+            <p>Se não for redirecionado automaticamente, <a href="{% url 'pagina_inicial' %}">clique aqui</a>.</p>
+        </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="footer">
+        <p>&copy; 2024 Serviço Especializado em Abordagem Social de Sarandi. Todos os direitos reservados.</p>
+    </footer>
+</body>
+
+</html>

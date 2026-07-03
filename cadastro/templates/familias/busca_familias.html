@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body p-4">
+
+            <h2 class="text-center mb-4 fw-bold text-primary">
+                Cadastro de Família
+            </h2>
+
+            <!-- Debug: Verificar se o formulário tem dados -->
+            {% if debug %}
+            <div class="alert alert-info">
+                <strong>Debug Info:</strong><br>
+                Form fields: {{ form.fields|length }}<br>
+                Pessoa field choices: {{ form.pessoa.field.choices|length }}<br>
+                Template: {{ form.pessoa }}
+            </div>
+            {% endif %}
+
+            <!-- Exibe mensagens de erro do formulário -->
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- Início do formulário -->
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="row g-3">
+
+                    <!-- Pessoa Atendida - Renderizado manualmente -->
+                    <div class="col-md-6">
+                        <label for="{{ form.pessoa.id_for_label }}" class="form-label fw-semibold required">
+                            {{ form.pessoa.label }}
+                        </label>
+                        <select name="{{ form.pessoa.name }}" id="{{ form.pessoa.id_for_label }}" class="form-select" required>
+                            <option value="">Selecione uma pessoa</option>
+                            {% for pessoa in form.pessoa.field.queryset %}
+                                <option value="{{ pessoa.id }}" {% if form.pessoa.value == pessoa.id %}selected{% endif %}>
+                                    {{ pessoa.nome_completo|title }}
+                                </option>
+                            {% empty %}
+                                <option value="">Nenhuma pessoa cadastrada</option>
+                            {% endfor %}
+                        </select>
+                        {% if form.pessoa.errors %}
+                            <div class="text-danger small">{{ form.pessoa.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">
+                            {% with total=form.pessoa.field.queryset.count %}
+                                {{ total }} pessoa{{ total|pluralize }} disponível{{ total|pluralize:"is,éis" }}
+                            {% endwith %}
+                        </div>
+                    </div>
+
+                    <!-- Data da Busca -->
+                    <div class="col-md-6">
+                        <label for="{{ form.data_busca.id_for_label }}" class="form-label fw-semibold required">
+                            {{ form.data_busca.label }}
+                        </label>
+                        {{ form.data_busca }}
+                        {% if form.data_busca.errors %}
+                            <div class="text-danger small">{{ form.data_busca.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Endereço -->
+                    <div class="col-12">
+                        <label for="{{ form.endereco.id_for_label }}" class="form-label fw-semibold">
+                            {{ form.endereco.label }}
+                        </label>
+                        {{ form.endereco }}
+                        {% if form.endereco.errors %}
+                            <div class="text-danger small">{{ form.endereco.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Cidade -->
+                    <div class="col-md-6">
+                        <label for="{{ form.cidade.id_for_label }}" class="form-label fw-semibold">
+                            {{ form.cidade.label }}
+                        </label>
+                        {{ form.cidade }}
+                        {% if form.cidade.errors %}
+                            <div class="text-danger small">{{ form.cidade.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Telefone -->
+                    <div class="col-md-6">
+                        <label for="{{ form.telefone.id_for_label }}" class="form-label fw-semibold">
+                            {{ form.telefone.label }}
+                        </label>
+                        {{ form.telefone }}
+                        {% if form.telefone.errors %}
+                            <div class="text-danger small">{{ form.telefone.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Demanda -->
+                    <div class="col-12">
+                        <label for="{{ form.demanda.id_for_label }}" class="form-label fw-semibold">
+                            {{ form.demanda.label }}
+                        </label>
+                        {{ form.demanda }}
+                        {% if form.demanda.errors %}
+                            <div class="text-danger small">{{ form.demanda.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                        <i class="bi bi-arrow-left"></i> Voltar
+                    </a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-save"></i> Salvar
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+// Debug no console
+document.addEventListener('DOMContentLoaded', function() {
+    const select = document.getElementById('{{ form.pessoa.id_for_label }}');
+    console.log('Select options:', select.options.length);
+    console.log('Select HTML:', select.innerHTML);
+});
+</script>
+
+{% endblock %}

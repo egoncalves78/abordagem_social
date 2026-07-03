@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load form_filters %}
+{% load get_item %}
+{% load dictionary_filters %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">Relatório SEAS - Pessoas em Situação de Rua</h2>
+    
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label for="data_inicio" class="form-label">Data Início</label>
+            <input type="date" id="data_inicio" name="data_inicio" class="form-control" value="{{ data_inicio }}">
+        </div>
+        <div class="col-md-4">
+            <label for="data_fim" class="form-label">Data Fim</label>
+            <input type="date" id="data_fim" name="data_fim" class="form-control" value="{{ data_fim }}">
+        </div>
+        <div class="col-md-4 align-self-end">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+        </div>
+    </form>
+
+    <table class="table table-bordered table-hover table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Nome Completo</th>
+                <th>Idade</th>
+                <th>Sexo</th>
+                <th>Motivo da Situação de Rua</th>
+                <th>Cidade de Origem</th>
+                <th>Uso de Álcool</th>
+                <th>Uso de Drogas</th>
+                <th>Tempo nas Ruas</th>
+                <th>Contato Familiar</th>
+                <th>Bairro Residência</th>
+                <th>Deseja Acolhimento</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pessoa in pessoas %}
+            <tr>
+                <td>{{ pessoa.nome_completo|title }}</td>
+                <td>{{ pessoa.idade }}</td>
+                <td>{{ pessoa.get_sexo_display|title }}</td>
+                <td>{{ pessoa.get_motivos_situacao_rua_display|title }}</td>
+                <td>{{ pessoa.cidade_origem|title }}</td>
+                <td>{{ pessoa.uso_alcool|yesno:"Sim,Não" }}</td>
+                <td>{{ pessoa.uso_drogas|yesno:"Sim,Não" }}</td>
+                <td>{{ pessoa.tempo_rua }}</td>
+                <td>{{ pessoa.contato_familiar|title }}</td>
+                <td>{{ pessoa.bairro_residencia|title }}</td>
+                <td>{{ pessoa.deseja_acolhimento|yesno:"Sim,Não" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="11" class="text-center">Nenhuma pessoa encontrada para o período selecionado.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h4 class="mt-5">Bloco K – Quantidade e Perfil de Pessoas Abordadas</h4>
+    <h5 class="mt-4">K.1 – Pessoas Abordadas no Mês de Referência</h5>
+    <table class="table table-bordered table-striped">
+        <thead class="table-secondary">
+            <tr>
+                <th rowspan="2" class="align-middle">Sexo</th>
+                <th colspan="4" class="text-center">Faixa Etária</th>
+            </tr>
+            <tr>
+                <th>0 a 12 anos</th>
+                <th>13 a 17 anos</th>
+                <th>18 a 59 anos</th>
+                <th>60 anos ou +</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sexo, faixas in sexo_faixa.items %}
+            <tr>
+                <td>{{ sexo }}</td>
+                <td>{{ faixas|get_item:"0-12" }}</td>
+                <td>{{ faixas|get_item:"13-17" }}</td>
+                <td>{{ faixas|get_item:"18-59" }}</td>
+                <td>{{ faixas|get_item:"60+" }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="table-dark">
+                <th>Total</th>
+                <th colspan="4" class="text-center">{{ total_geral }}</th>
+            </tr>
+        </tbody>
+    </table>
+
+    <h5 class="mt-4">Situações Identificadas no Mês</h5>
+    <table class="table table-bordered table-striped">
+        <thead class="table-secondary">
+            <tr><th>Descrição</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>K.2 – Crianças em trabalho infantil</td><td>{{ k2 }}</td></tr>
+            <tr><td>K.3 – Crianças em exploração sexual</td><td>{{ k3 }}</td></tr>
+            <tr><td>K.4 – Menores usuários de drogas ilícitas</td><td>{{ k4 }}</td></tr>
+            <tr><td>K.5 – Adultos usuários de drogas ilícitas</td><td>{{ k5 }}</td></tr>
+            <tr><td>K.6 – Migrantes</td><td>{{ k6 }}</td></tr>
+        </tbody>
+    </table>
+
+    <h4 class="mt-5">Bloco L – Volume de Abordagens Realizadas</h4>
+    <table class="table table-bordered table-striped">
+        <thead class="table-secondary">
+            <tr><th>Descrição</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>L.1 – Quantidade total de abordagens realizadas</td>
+                <td>{{ l1 }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Atendimentos Realizados no CREAS</h3>
+    <table class="table table-bordered table-striped table-hover">
+    <thead class="table-light">
+        <tr>
+            <th scope="col">Nome Completo</th>
+            <th scope="col">Data</th>
+            <th scope="col">Orientação</th>
+            <th scope="col">Café da Manhã</th>
+            <th scope="col">Marmita</th>
+            <th scope="col">Banho</th>
+            <th scope="col">Roupas</th>
+            <th scope="col">Chinelos</th>
+            <th scope="col">Kit de Higiene Pessoal</th>
+            <th scope="col">Acolhimento</th>
+            <th scope="col">Compra Direta</th>
+            <th scope="col"><strong>Total</strong></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for atendimento in atendimentos_creas %}
+        <tr>
+            <td>{{ atendimento.pessoa.nome_completo }}</td>
+            <td>{{ atendimento.data_atendimento|date:"d/m/Y" }}</td>
+            <td>{{ atendimento.orientacao|yesno:"Sim,Não" }}</td>
+            <td>{{ atendimento.cafe_manha|yesno:"Sim,Não" }}</td>
+            <td>{{ atendimento.marmita|yesno:"Sim,Não" }}</td>
+            <td>{{ atendimento.banho|yesno:"Sim,Não" }}</td>
+            <td>{{ atendimento.roupas|yesno:"Sim,Não" }}</td>
+            <td>{{ atendimento.chinelos|yesno:"Sim,Não" }}</td>
+            <td>{{ atendimento.kit_higiene_pessoal|yesno:"Sim,Não" }}</td>
+            <td>{{ atendimento.acolhimento|yesno:"Sim,Não" }}</td>
+            <td>{{ atendimento.compra_direta|yesno:"Sim,Não" }}</td>
+            <td><strong>{{ atendimento.total }}</strong></td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="12" class="text-center">Nenhum atendimento CREAS encontrado para o período selecionado.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+</div>
+{% endblock %}

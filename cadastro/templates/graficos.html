@@ -1,0 +1,830 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}
+Dashboard de Indicadores - SEAS
+{% endblock %}
+
+{% block content %}
+<!-- Bibliotecas necessárias -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    :root {
+        --seas-primary: #005b96;
+        --seas-secondary: #337ab7;
+        --seas-success: #28a745;
+        --seas-warning: #ffc107;
+        --seas-danger: #dc3545;
+        --seas-info: #17a2b8;
+        --seas-light-bg: #f8f9fa;
+        --seas-dark: #343a40;
+        --border-radius: 12px;
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    body {
+        background-color: var(--seas-light-bg);
+        color: var(--seas-dark);
+    }
+
+    .seas-header {
+        background: linear-gradient(135deg, var(--seas-primary), var(--seas-secondary));
+        padding: 2rem 1rem;
+        border-radius: 0 0 var(--border-radius) var(--border-radius);
+        text-align: center;
+        color: white;
+        margin-bottom: 2rem;
+    }
+
+    .stats-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .stats-number {
+        font-size: 2rem;
+        font-weight: bold;
+        color: var(--seas-primary);
+    }
+
+    .stats-label {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-top: 0.25rem;
+    }
+
+    .chart-container {
+        height: 320px;
+        margin-bottom: 0.5rem;
+        position: relative;
+    }
+
+    .card {
+        border: none;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.5rem;
+        background: white;
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, var(--seas-primary), var(--seas-secondary));
+        color: white;
+        border-top-left-radius: var(--border-radius);
+        border-top-right-radius: var(--border-radius);
+        font-weight: 600;
+        padding: 0.75rem 1.25rem;
+    }
+
+    .card-header i {
+        margin-right: 0.5rem;
+    }
+
+    .progress-custom {
+        background-color: #e9ecef;
+        border-radius: 10px;
+        overflow: hidden;
+        height: 35px;
+    }
+
+    .progress-bar-custom {
+        background: linear-gradient(90deg, var(--seas-primary), var(--seas-secondary));
+        color: white;
+        padding: 0.2rem 0.5rem;
+        font-size: 0.9rem;
+        text-align: right;
+        line-height: 35px;
+        height: 100%;
+        font-weight: bold;
+    }
+
+    .info-box {
+        background-color: #f8f9fc;
+        border-left: 4px solid var(--seas-primary);
+        padding: 0.75rem;
+        margin-top: 1rem;
+        border-radius: 0.5rem;
+    }
+
+    hr {
+        margin: 1rem 0;
+        border-color: #dee2e6;
+    }
+    
+    .sexo-item {
+        margin-bottom: 1.5rem;
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .sexo-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .sexo-icon {
+        font-size: 1.5rem;
+        width: 40px;
+        text-align: center;
+    }
+</style>
+
+<div class="container">
+    <!-- Cards de Resumo -->
+    <div class="row">
+        <div class="col-md-3 col-sm-6">
+            <div class="stats-card text-center">
+                <i class="fas fa-users fa-2x" style="color: var(--seas-primary);"></i>
+                <div class="stats-number">{{ total_pessoas|default:0|intcomma }}</div>
+                <div class="stats-label">Total de Pessoas</div>
+                <small class="text-success"><i class="fas fa-arrow-up"></i> +{{ cadastros_este_mes|default:0 }} este mês</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stats-card text-center">
+                <i class="fas fa-route fa-2x" style="color: var(--seas-info);"></i>
+                <div class="stats-number">{{ total_abordagens|default:0|intcomma }}</div>
+                <div class="stats-label">Total de Abordagens</div>
+                <small><i class="fas fa-calendar-day"></i> {{ abordagens_hoje|default:0 }} hoje</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stats-card text-center">
+                <i class="fas fa-hand-holding-heart fa-2x" style="color: var(--seas-success);"></i>
+                <div class="stats-number">{{ total_atendimentos|default:0|intcomma }}</div>
+                <div class="stats-label">Total de Atendimentos</div>
+                <small><i class="fas fa-calendar-day"></i> {{ atendimentos_hoje|default:0 }} hoje</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stats-card text-center">
+                <i class="fas fa-chart-line fa-2x" style="color: var(--seas-warning);"></i>
+                <div class="stats-number">{{ taxa_cobertura|default:0 }}%</div>
+                <div class="stats-label">Taxa de Cobertura</div>
+                <small>{{ pessoas_atendidas|default:0 }} pessoas atendidas</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seção 1: Perfil Demográfico -->
+    <div class="row">
+        <div class="col-12">
+            <h4 class="mt-2 mb-3"><i class="fas fa-chart-pie me-2"></i>Perfil Demográfico - Sarandi-PR</h4>
+            <hr>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Sexo - VERSÃO CORRIGIDA -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-venus-mars me-2"></i>Distribuição por Sexo</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="sexoChart" width="400" height="300"></canvas>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h6 class="text-center mb-3">Detalhamento por Sexo</h6>
+                        
+                        <!-- Masculino -->
+                        <div class="sexo-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center">
+                                    <div class="sexo-icon">
+                                        <i class="fas fa-mars text-primary fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <strong class="ms-2">Masculino</strong>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                        {{ sexo_data.0|default:0 }} pessoas
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="progress-custom">
+                                <div class="progress-bar-custom" style="width: {{ sexo_percentuais.0|default:0 }}%;">
+                                    {{ sexo_percentuais.0|default:0 }}% do total
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Feminino -->
+                        <div class="sexo-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center">
+                                    <div class="sexo-icon">
+                                        <i class="fas fa-venus text-danger fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <strong class="ms-2">Feminino</strong>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                        {{ sexo_data.1|default:0 }} pessoas
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="progress-custom">
+                                <div class="progress-bar-custom" style="width: {{ sexo_percentuais.1|default:0 }}%;">
+                                    {{ sexo_percentuais.1|default:0 }}% do total
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Outro -->
+                        <div class="sexo-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center">
+                                    <div class="sexo-icon">
+                                        <i class="fas fa-genderless text-secondary fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <strong class="ms-2">Outro</strong>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                        {{ sexo_data.2|default:0 }} pessoas
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="progress-custom">
+                                <div class="progress-bar-custom" style="width: {{ sexo_percentuais.2|default:0 }}%;">
+                                    {{ sexo_percentuais.2|default:0 }}% do total
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Não Informado -->
+                        <div class="sexo-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center">
+                                    <div class="sexo-icon">
+                                        <i class="fas fa-question text-warning fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <strong class="ms-2">Não Informado</strong>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                        {{ sexo_data.3|default:0 }} pessoas
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="progress-custom">
+                                <div class="progress-bar-custom" style="width: {{ sexo_percentuais.3|default:0 }}%;">
+                                    {{ sexo_percentuais.3|default:0 }}% do total
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Faixa Etária -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Faixa Etária</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="faixaEtariaChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="row text-center mt-3">
+                        <div class="col-4">
+                            <div class="info-box mb-0 p-2">
+                                <small class="text-muted">Média de Idade</small>
+                                <br><strong class="text-primary">{{ idade_media|default:0 }} anos</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="info-box mb-0 p-2">
+                                <small class="text-muted">Maiores 60+</small>
+                                <br><strong class="text-warning">{{ maiores_de_60|default:0 }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="info-box mb-0 p-2">
+                                <small class="text-muted">Menores 18</small>
+                                <br><strong class="text-info">{{ menores_de_18|default:0 }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Escolaridade -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Escolaridade</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="escolaridadeChart" width="400" height="300"></canvas>
+                    </div>
+                    {% if total_baixa_escolaridade > 0 %}
+                    <div class="info-box">
+                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                        <strong>{{ total_baixa_escolaridade }} pessoas</strong> com baixa escolaridade 
+                        ({{ taxa_baixa_escolaridade }}% do total)
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Estado Civil -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-ring me-2"></i>Estado Civil</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="estadoCivilChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Cidade de Origem -->
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-city me-2"></i>Cidade de Origem (Top 10)</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="cidadeChart" width="800" height="300"></canvas>
+                    </div>
+                    <div class="row text-center mt-3">
+                        <div class="col-6">
+                            <div class="info-box mb-0">
+                                <i class="fas fa-home text-primary"></i>
+                                <strong class="ms-2">{{ sarandi_total|default:0 }} pessoas</strong>
+                                <br><small>de Sarandi</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="info-box mb-0">
+                                <i class="fas fa-map-marker-alt text-secondary"></i>
+                                <strong class="ms-2">{{ outras_cidades|default:0 }} pessoas</strong>
+                                <br><small>de outras cidades</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seção 2: Indicadores Sociais -->
+    <div class="row mt-3">
+        <div class="col-12">
+            <h4 class="mt-2 mb-3"><i class="fas fa-hand-holding-heart me-2"></i>Indicadores Socioassistenciais</h4>
+            <hr>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Benefícios Sociais -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-coins me-2"></i>Benefícios e Programas Sociais</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="beneficioChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="info-box mt-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><i class="fas fa-address-card text-primary"></i> Cadastro Único:</span>
+                            <strong>{{ possui_cad_unico|default:0 }} ({{ percentual_cad_unico|default:0 }}%)</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><i class="fas fa-hand-holding-usd text-success"></i> Bolsa Família:</span>
+                            <strong>{{ possui_bolsa_familia|default:0 }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fas fa-wheelchair text-info"></i> BPC/LOAS:</span>
+                            <strong>{{ possui_bpc|default:0 }}</strong>
+                        </div>
+                        <hr class="my-2">
+                        <div class="d-flex justify-content-between text-danger">
+                            <span><i class="fas fa-times-circle"></i> Sem benefícios:</span>
+                            <strong>{{ sem_beneficio|default:0 }} pessoas</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contato Familiar -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-users me-2"></i>Rede de Apoio Familiar</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="contatoFamiliarChart" width="400" height="250"></canvas>
+                    </div>
+                    <div class="info-box mt-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><i class="fas fa-phone-alt text-success"></i> Possuem contato familiar:</span>
+                            <strong>{{ possui_contato_familiar|default:0 }} pessoas</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fas fa-user-friends text-primary"></i> Média de familiares cadastrados:</span>
+                            <strong>{{ media_familiares|default:0 }} por pessoa</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mt-2">
+                            <span><i class="fas fa-chart-line"></i> Percentual com contato:</span>
+                            <strong>{{ percentual_contato_familiar|default:0 }}%</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Motivos Situação de Rua -->
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-question-circle me-2"></i>Principais Motivos da Situação de Rua</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="motivosChart" width="800" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seção 3: Abordagens -->
+    <div class="row mt-3">
+        <div class="col-12">
+            <h4 class="mt-2 mb-3"><i class="fas fa-route me-2"></i>Análise de Abordagens</h4>
+            <hr>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-map-marker-alt me-2"></i>Locais de Abordagem (Top 10)</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="localAbordagemChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-chart-line me-2"></i>Evolução Mensal de Abordagens</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="evolucaoAbordagemChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seção 4: Atendimentos -->
+    <div class="row mt-3">
+        <div class="col-12">
+            <h4 class="mt-2 mb-3"><i class="fas fa-clinic-medical me-2"></i>Análise de Atendimentos</h4>
+            <hr>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-handshake me-2"></i>Tipo de Atendimento</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="tipoAtendimentoChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Status dos Atendimentos</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="statusAtendimentoChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Prioridade</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="prioridadeChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-chart-line me-2"></i>Evolução Mensal de Atendimentos</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="evolucaoAtendimentoChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-share-alt me-2"></i>Principais Encaminhamentos</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="encaminhamentoChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="info-box mt-2">
+                        <i class="fas fa-chart-simple me-2"></i>
+                        <strong>{{ percentual_encaminhamento|default:0 }}%</strong> dos atendimentos geraram encaminhamentos
+                        ({{ atendimentos_com_encaminhamento|default:0 }} de {{ total_atendimentos|default:0 }})
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seção 5: Tendências -->
+    <div class="row mt-3">
+        <div class="col-12">
+            <h4 class="mt-2 mb-3"><i class="fas fa-chart-simple me-2"></i>Tendências</h4>
+            <hr>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Reincidência de Atendimentos</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="reincidenciaChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="info-box mt-2 text-center">
+                        <i class="fas fa-chart-line me-2"></i>
+                        <strong>Média: {{ media_atendimentos_por_pessoa|default:0 }}</strong> atendimentos por pessoa
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-chart-line me-2"></i>Crescimento de Cadastros</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="cadastrosChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="row text-center mt-3">
+                        <div class="col-4">
+                            <div class="info-box mb-0 p-2">
+                                <small>Este mês</small>
+                                <br><strong class="text-success">+{{ cadastros_este_mes|default:0 }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="info-box mb-0 p-2">
+                                <small>Esta semana</small>
+                                <br><strong class="text-info">+{{ cadastros_esta_semana|default:0 }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="info-box mb-0 p-2">
+                                <small>Hoje</small>
+                                <br><strong class="text-primary">{{ cadastros_hoje|default:0 }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Dados do backend
+    const sexoLabels = {{ sexo_labels|safe }};
+    const sexoData = {{ sexo_data|safe }};
+    const sexoPercentuais = {{ sexo_percentuais|safe }};
+    
+    console.log('=== DADOS RECEBIDOS ===');
+    console.log('Sexo Labels:', sexoLabels);
+    console.log('Sexo Data:', sexoData);
+    console.log('Sexo Percentuais:', sexoPercentuais);
+    
+    // Função para criar gráfico de barras
+    function criarGraficoBarra(id, labels, dados, cor, titulo = 'Quantidade') {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        
+        if (!labels || labels.length === 0 || !dados || dados.length === 0) {
+            const ctx = canvas.getContext('2d');
+            ctx.font = '14px Arial';
+            ctx.fillStyle = '#999';
+            ctx.textAlign = 'center';
+            ctx.fillText('Nenhum dado disponível', canvas.width / 2, canvas.height / 2);
+            return;
+        }
+        
+        new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: titulo,
+                    data: dados,
+                    backgroundColor: cor,
+                    borderColor: cor,
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: function(context) {
+                        return context.raw + ' registros';
+                    } } }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 }, title: { display: true, text: 'Quantidade' } },
+                    x: { ticks: { maxRotation: 45, minRotation: 45, font: { size: 10 } } }
+                }
+            }
+        });
+    }
+
+    // Função para criar gráfico de pizza
+    function criarGraficoPizza(id, labels, dados, cores) {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        
+        if (!labels || labels.length === 0 || !dados || dados.length === 0) {
+            const ctx = canvas.getContext('2d');
+            ctx.font = '14px Arial';
+            ctx.fillStyle = '#999';
+            ctx.textAlign = 'center';
+            ctx.fillText('Nenhum dado disponível', canvas.width / 2, canvas.height / 2);
+            return;
+        }
+        
+        new Chart(canvas, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: dados,
+                    backgroundColor: cores,
+                    borderWidth: 1,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
+                    tooltip: { callbacks: { label: function(context) {
+                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        const percent = ((context.raw / total) * 100).toFixed(1);
+                        return context.label + ': ' + context.raw + ' (' + percent + '%)';
+                    } } }
+                }
+            }
+        });
+    }
+
+    // Cores padrão
+    const coresPizza = ['#36A2EB', '#FF6384', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#C9CBCF', '#4D5360'];
+
+    // Aguardar o DOM carregar
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Inicializando gráficos...');
+        
+        // Gráficos
+        criarGraficoPizza('sexoChart', sexoLabels, sexoData, coresPizza);
+        criarGraficoBarra('faixaEtariaChart', {{ faixa_etaria_labels|safe }}, {{ faixa_etaria_data|safe }}, '#36A2EB');
+        criarGraficoBarra('escolaridadeChart', {{ escolaridade_labels|safe }}, {{ escolaridade_data|safe }}, '#9966FF');
+        criarGraficoPizza('estadoCivilChart', {{ estado_civil_labels|safe }}, {{ estado_civil_data|safe }}, coresPizza);
+        criarGraficoBarra('cidadeChart', {{ cidade_labels|safe }}, {{ cidade_data|safe }}, '#17a2b8');
+        criarGraficoBarra('beneficioChart', {{ beneficio_labels|safe }}, {{ beneficio_data|safe }}, '#28a745');
+        
+        // Contato Familiar
+        const contatoCanvas = document.getElementById('contatoFamiliarChart');
+        if (contatoCanvas) {
+            const totalPessoas = {{ total_pessoas|default:0 }};
+            const possuiContato = {{ possui_contato_familiar|default:0 }};
+            const naoPossui = totalPessoas - possuiContato;
+            
+            new Chart(contatoCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Possui contato familiar', 'Não possui contato'],
+                    datasets: [{
+                        data: [possuiContato, naoPossui],
+                        backgroundColor: ['#28a745', '#dc3545'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 10 } } },
+                        tooltip: { callbacks: { label: function(context) {
+                            const percent = ((context.raw / totalPessoas) * 100).toFixed(1);
+                            return context.label + ': ' + context.raw + ' (' + percent + '%)';
+                        } } }
+                    }
+                }
+            });
+        }
+        
+        criarGraficoBarra('motivosChart', {{ motivos_labels|safe }}, {{ motivos_data|safe }}, '#fd7e14');
+        criarGraficoBarra('localAbordagemChart', {{ local_abordagem_labels|safe }}, {{ local_abordagem_data|safe }}, '#17a2b8');
+        criarGraficoBarra('evolucaoAbordagemChart', {{ meses_nomes|safe }}, {{ meses_dados|safe }}, '#005b96', 'Abordagens');
+        criarGraficoBarra('tipoAtendimentoChart', {{ tipo_atendimento_labels|safe }}, {{ tipo_atendimento_data|safe }}, '#FF6384');
+        criarGraficoPizza('statusAtendimentoChart', {{ status_labels|safe }}, {{ status_data|safe }}, coresPizza);
+        criarGraficoPizza('prioridadeChart', {{ prioridade_labels|safe }}, {{ prioridade_data|safe }}, coresPizza);
+        criarGraficoBarra('evolucaoAtendimentoChart', {{ meses_atendimentos_nomes|safe }}, {{ meses_atendimentos_dados|safe }}, '#337ab7', 'Atendimentos');
+        criarGraficoBarra('encaminhamentoChart', {{ encaminhamento_labels|safe }}, {{ encaminhamento_data|safe }}, '#20c997');
+        criarGraficoPizza('reincidenciaChart', {{ reincidencia_labels|safe }}, {{ reincidencia_data|safe }}, coresPizza);
+        criarGraficoBarra('cadastrosChart', {{ meses_cadastros_nomes|safe }}, {{ meses_cadastros_dados|safe }}, '#28a745', 'Novos Cadastros');
+        
+        console.log('Gráficos inicializados com sucesso!');
+    });
+</script>
+
+{% endblock %}

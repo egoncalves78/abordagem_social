@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-warning">
+            <h2>Confirmar Exclusão</h2>
+        </div>
+        <div class="card-body">
+            <p class="alert alert-danger">
+                <strong>Atenção!</strong> Você está prestes a <strong>excluir</strong> o cadastro de <strong>{{ pessoa.nome_completo }}</strong>
+                <strong>{{ objeto.pessoa.nome_completo }}</strong> realizada em 
+                <strong>{{ pessoa.data_cadastro|date:"d/m/Y" }}</strong>.
+            </p>
+            <p>Esta ação não pode ser desfeita.</p>
+            
+<form method="post">
+    {% csrf_token %}
+    
+    <button type="submit" class="btn btn-danger">
+        <i class="fas fa-trash"></i> Confirmar Exclusão
+    </button>
+    
+    <a href="{% url 'banco_dados' %}" class="btn btn-secondary">
+        <i class="fas fa-times"></i> Cancelar
+    </a>
+</form>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

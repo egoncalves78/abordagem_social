@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Encaminhamentos{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Encaminhamentos</h2>
+
+    <!-- Botão para adicionar novo encaminhamento -->
+    <a href="{% url 'novo_encaminhamento' %}" class="btn btn-primary mb-3">Novo Encaminhamento</a>
+
+    <!-- Tabela de encaminhamentos -->
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Data</th>
+                <th>Pessoa</th>
+                <th>Local</th>
+                <th>Demanda</th>
+                <th>Observações</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for encaminhamento in encaminhamentos %}
+            <tr>
+                <td>{{ encaminhamento.data_encaminhamento }}</td>
+                <td>{{ encaminhamento.pessoa }}</td>
+                <td>{{ encaminhamento.local_encaminhamento }}</td>
+                <td>{{ encaminhamento.demanda }}</td>
+                <td>{{ encaminhamento.observacoes|default:"-" }}</td>
+                <td>
+                    <a href="{% url 'editar_encaminhamento' encaminhamento.id %}" class="btn btn-sm btn-warning">Editar</a>
+                    <a href="{% url 'excluir_encaminhamento' encaminhamento.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Tem certeza que deseja excluir?');">Excluir</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">Nenhum encaminhamento encontrado.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

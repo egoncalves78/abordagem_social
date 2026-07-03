@@ -1,0 +1,1469 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Serviço Especializado em Abordagem Social{% endblock %}
+
+{% block content %}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================
+   VARIÁVEIS (mantidas as originais)
+   ============================================ */
+:root {
+    --primary: #005b96;
+    --primary-dark: #00406b;
+    --primary-light: #e8f0fe;
+    --secondary: #337ab7;
+    --bg: #f0f4f9;
+    --card: #ffffff;
+    --text: #1a2332;
+    --muted: #6c7a8a;
+    --border: #dce6ef;
+    --radius: 20px;
+    --radius-sm: 12px;
+    --shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+    --shadow-hover: 0 12px 40px rgba(0, 91, 150, 0.12);
+    --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================
+   BASE
+   ============================================ */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+}
+
+/* ============================================
+   CARDS PRINCIPAIS
+   ============================================ */
+.page-header,
+.search-box,
+.table-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    border: 1px solid rgba(0, 91, 150, 0.05);
+    backdrop-filter: blur(10px);
+}
+
+.page-header:hover,
+.search-box:hover,
+.table-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   PAGE HEADER
+   ============================================ */
+.page-header {
+    padding: 2rem 2.5rem;
+    margin-bottom: 1.75rem;
+    background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.page-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(0, 91, 150, 0.04) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.page-header::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: -5%;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(51, 122, 183, 0.03) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.header-wrap {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    position: relative;
+    z-index: 1;
+}
+
+.header-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 8px 24px rgba(0, 91, 150, 0.25);
+    transition: var(--transition);
+}
+
+.header-icon:hover {
+    transform: scale(1.05) rotate(-5deg);
+}
+
+.header-icon i {
+    font-size: 2rem;
+    color: #fff;
+}
+
+.page-header h1 {
+    font-size: 1.85rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0;
+}
+
+.page-header .text-muted {
+    font-size: 0.95rem;
+    margin: 0.25rem 0 0;
+    color: var(--muted) !important;
+    font-weight: 500;
+}
+
+.header-badge {
+    background: rgba(0, 91, 150, 0.06);
+    color: var(--primary);
+    padding: 0.6rem 1.5rem;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border: 1px solid rgba(0, 91, 150, 0.10);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: var(--transition);
+    position: relative;
+    z-index: 1;
+}
+
+.header-badge:hover {
+    background: rgba(0, 91, 150, 0.10);
+    transform: scale(1.02);
+}
+
+.header-badge i {
+    color: var(--primary);
+    font-size: 1rem;
+}
+
+/* ============================================
+   MESSAGES / ALERTAS
+   ============================================ */
+.alert {
+    border-radius: var(--radius-sm);
+    border: none;
+    padding: 1.25rem 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+    border-left: 6px solid var(--primary);
+    animation: slideDown 0.5s ease;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.alert i {
+    font-size: 1.25rem;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #e8f4fd, #d6eaf8);
+    color: #0c5460;
+    border-left-color: #17a2b8;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    color: #155724;
+    border-left-color: #28a745;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+    color: #721c24;
+    border-left-color: #dc3545;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+    color: #856404;
+    border-left-color: #ffc107;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================
+   SEARCH BOX
+   ============================================ */
+.search-box {
+    padding: 2rem 2.5rem;
+    margin-bottom: 1.75rem;
+    background: linear-gradient(135deg, #ffffff, #fafcff);
+    position: relative;
+    overflow: hidden;
+}
+
+.search-box::after {
+    content: '';
+    position: absolute;
+    top: -30%;
+    right: -5%;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(0, 91, 150, 0.03) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.search-box h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+    position: relative;
+    z-index: 1;
+}
+
+.search-box .form-control {
+    border-radius: 50px;
+    padding: 0.8rem 1.8rem;
+    border: 2px solid var(--border);
+    font-size: 0.95rem;
+    transition: var(--transition);
+    background: #fafbfc;
+    position: relative;
+    z-index: 1;
+}
+
+.search-box .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 6px rgba(0, 91, 150, 0.08);
+    background: #fff;
+}
+
+.search-box .btn-primary {
+    border-radius: 50px;
+    padding: 0.8rem 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border: none;
+    transition: var(--transition);
+    position: relative;
+    z-index: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-size: 0.9rem;
+}
+
+.search-box .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0, 91, 150, 0.35);
+}
+
+.search-box .btn-outline-secondary {
+    border-radius: 50px;
+    padding: 0.8rem 1.8rem;
+    font-weight: 600;
+    border: 2px solid var(--border);
+    color: var(--text);
+    transition: var(--transition);
+    position: relative;
+    z-index: 1;
+}
+
+.search-box .btn-outline-secondary:hover {
+    background: var(--bg);
+    border-color: var(--muted);
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   STATUS CARDS
+   ============================================ */
+.status-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+}
+
+.status-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.75rem 1.5rem;
+    border-left: 6px solid var(--primary);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.status-card::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -20%;
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle, rgba(0, 91, 150, 0.04) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.status-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-hover);
+}
+
+.status-card .icon-wrapper {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(0, 91, 150, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+    transition: var(--transition);
+}
+
+.status-card:hover .icon-wrapper {
+    background: rgba(0, 91, 150, 0.15);
+    transform: scale(1.05);
+}
+
+.status-card i {
+    font-size: 1.4rem;
+    color: var(--primary);
+}
+
+.status-card h4 {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 0.5rem 0 0.25rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status-card span {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--primary-dark);
+    display: block;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+/* ============================================
+   TABLE CARD
+   ============================================ */
+.table-card {
+    padding: 0.75rem;
+    overflow: hidden;
+    background: linear-gradient(135deg, #ffffff, #fafcff);
+}
+
+.table-card .table-wrapper {
+    overflow-x: auto;
+    padding: 0.5rem 0.25rem;
+}
+
+/* Scrollbar personalizada */
+.table-wrapper::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-wrapper::-webkit-scrollbar-track {
+    background: var(--bg);
+    border-radius: 10px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 10px;
+    transition: var(--transition);
+}
+
+.table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+}
+
+/* ============================================
+   TABLE
+   ============================================ */
+table {
+    width: 100%;
+    min-width: 1600px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.85rem;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+thead {
+    background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+thead th {
+    padding: 1rem 0.75rem;
+    text-align: center;
+    white-space: nowrap;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: none;
+    position: relative;
+}
+
+thead th:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 25%;
+    height: 50%;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.15);
+}
+
+thead th i {
+    margin-right: 0.4rem;
+    opacity: 0.9;
+}
+
+tbody tr {
+    transition: var(--transition);
+    cursor: pointer;
+    background: #fff;
+}
+
+tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+tbody tr:hover {
+    background: #edf7ff;
+    transform: scale(1.001);
+    box-shadow: 0 2px 12px rgba(0, 91, 150, 0.06);
+}
+
+tbody td {
+    padding: 0.85rem 0.65rem;
+    text-align: center;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.82rem;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ============================================
+   PROFILE IMAGE
+   ============================================ */
+.profile-image,
+.no-photo {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    transition: var(--transition);
+}
+
+.profile-image {
+    object-fit: cover;
+    border: 3px solid var(--border);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.profile-image:hover {
+    transform: scale(1.08);
+    border-color: var(--primary);
+    box-shadow: 0 8px 24px rgba(0, 91, 150, 0.20);
+}
+
+.no-photo {
+    background: linear-gradient(135deg, #eef2f5, #e5e9ed);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border: 3px dashed var(--border);
+}
+
+/* ============================================
+   BADGES
+   ============================================ */
+.badge-soft {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    transition: var(--transition);
+}
+
+.badge-soft:hover {
+    transform: scale(1.05);
+}
+
+.badge-yes {
+    background: #e7f7ef;
+    color: #147a42;
+}
+
+.badge-yes i {
+    color: #147a42;
+}
+
+.badge-no {
+    background: #f1f3f5;
+    color: #6c757d;
+}
+
+.badge-no i {
+    color: #6c757d;
+}
+
+/* ============================================
+   MASKED / CPF
+   ============================================ */
+.masked {
+    font-family: 'Inter', monospace;
+    font-weight: 700;
+    color: #2c3e50;
+    letter-spacing: 0.03em;
+}
+
+/* ============================================
+   ACTIONS
+   ============================================ */
+.actions-modern {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.action-item {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    transition: var(--transition);
+    font-size: 0.9rem;
+    border: none;
+    background: transparent;
+    position: relative;
+}
+
+.action-view {
+    background: rgba(25, 135, 84, 0.08);
+    color: #198754;
+}
+
+.action-edit {
+    background: rgba(13, 110, 253, 0.08);
+    color: #0d6efd;
+}
+
+.action-delete {
+    background: rgba(220, 53, 69, 0.08);
+    color: #dc3545;
+}
+
+.action-item:hover {
+    transform: translateY(-4px) scale(1.08);
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.action-view:hover {
+    background: #198754;
+    box-shadow: 0 6px 20px rgba(25, 135, 84, 0.35);
+}
+
+.action-edit:hover {
+    background: #0d6efd;
+    box-shadow: 0 6px 20px rgba(13, 110, 253, 0.35);
+}
+
+.action-delete:hover {
+    background: #dc3545;
+    box-shadow: 0 6px 20px rgba(220, 53, 69, 0.35);
+}
+
+/* Tooltip moderno para ações */
+.action-item[data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a2a3a;
+    color: #fff;
+    padding: 0.4rem 1rem;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* ============================================
+   TEXT TRUNCATE
+   ============================================ */
+.text-truncate-custom {
+    max-width: 130px;
+    display: inline-block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+/* ============================================
+   PAGINATION
+   ============================================ */
+.pagination-area {
+    margin-top: 2.5rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0.75rem 0;
+}
+
+.pagination-area .btn {
+    border-radius: 50px;
+    padding: 0.6rem 1.4rem;
+    font-weight: 700;
+    font-size: 0.85rem;
+    transition: var(--transition);
+    border: 2px solid var(--border);
+}
+
+.pagination-area .btn-outline-primary {
+    color: var(--text);
+    background: #fff;
+    border-color: var(--border);
+}
+
+.pagination-area .btn-outline-primary:hover {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 91, 150, 0.25);
+}
+
+.pagination-area .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border: none;
+    color: #fff;
+}
+
+.pagination-area .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 25px rgba(0, 91, 150, 0.35);
+}
+
+.pagination-area .fw-bold {
+    padding: 0.5rem 1.2rem;
+    background: #fff;
+    border-radius: 50px;
+    border: 2px solid var(--border);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.pagination-area .form-control {
+    border-radius: 50px;
+    border: 2px solid var(--border);
+    text-align: center;
+    font-weight: 700;
+    padding: 0.4rem 0.5rem;
+    width: 80px;
+    transition: var(--transition);
+}
+
+.pagination-area .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 6px rgba(0, 91, 150, 0.08);
+}
+
+/* ============================================
+   EMPTY STATE
+   ============================================ */
+.empty-state {
+    padding: 4rem 1.5rem;
+    text-align: center;
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: var(--border);
+    margin-bottom: 1.5rem;
+    opacity: 0.6;
+}
+
+.empty-state h4 {
+    color: var(--text);
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    font-size: 1.3rem;
+}
+
+.empty-state .text-muted {
+    color: var(--muted) !important;
+    font-size: 1rem;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 1200px) {
+    .page-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .header-badge {
+        font-size: 0.75rem;
+        padding: 0.4rem 1.2rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 1.25rem;
+        padding: 1.5rem;
+    }
+
+    .header-wrap {
+        width: 100%;
+        gap: 1rem;
+    }
+
+    .header-badge {
+        align-self: flex-start;
+    }
+
+    .header-icon {
+        width: 54px;
+        height: 54px;
+    }
+
+    .header-icon i {
+        font-size: 1.6rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        padding: 1.25rem;
+        text-align: center;
+    }
+
+    .header-wrap {
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .header-badge {
+        width: 100%;
+        justify-content: center;
+        font-size: 0.8rem;
+    }
+
+    .search-box {
+        padding: 1.25rem;
+    }
+
+    .search-box .form-control {
+        max-width: 100% !important;
+        font-size: 0.9rem;
+    }
+
+    .search-box .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .status-cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .status-card {
+        padding: 1.25rem;
+    }
+
+    .status-card span {
+        font-size: 1.8rem;
+    }
+
+    table {
+        font-size: 0.75rem;
+        min-width: 1400px;
+    }
+
+    thead th {
+        padding: 0.6rem 0.4rem;
+        font-size: 0.65rem;
+    }
+
+    tbody td {
+        padding: 0.5rem 0.3rem;
+        font-size: 0.7rem;
+    }
+
+    .profile-image,
+    .no-photo {
+        width: 45px;
+        height: 45px;
+        border-radius: 10px;
+    }
+
+    .action-item {
+        width: 36px;
+        height: 36px;
+        font-size: 0.8rem;
+        border-radius: 10px;
+    }
+
+    .pagination-area .btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.75rem;
+    }
+
+    .pagination-area .form-control {
+        width: 60px;
+        font-size: 0.75rem;
+    }
+
+    .text-truncate-custom {
+        max-width: 80px;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-header h1 {
+        font-size: 1.2rem;
+    }
+
+    .status-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .page-header .text-muted {
+        font-size: 0.8rem;
+    }
+
+    .search-box h2 {
+        font-size: 0.95rem;
+    }
+
+    .header-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .header-icon i {
+        font-size: 1.4rem;
+    }
+
+    .alert {
+        padding: 1rem;
+        font-size: 0.85rem;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+    }
+
+    .empty-state h4 {
+        font-size: 1.1rem;
+    }
+
+    .badge-soft {
+        font-size: 0.65rem;
+        padding: 0.25rem 0.6rem;
+    }
+}
+
+/* ============================================
+   ANIMAÇÕES
+   ============================================ */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-header {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+.search-box {
+    animation: fadeInUp 0.6s ease 0.1s forwards;
+    opacity: 0;
+}
+
+.status-cards .status-card:nth-child(1) {
+    animation: fadeInUp 0.6s ease 0.15s forwards;
+    opacity: 0;
+}
+.status-cards .status-card:nth-child(2) {
+    animation: fadeInUp 0.6s ease 0.2s forwards;
+    opacity: 0;
+}
+.status-cards .status-card:nth-child(3) {
+    animation: fadeInUp 0.6s ease 0.25s forwards;
+    opacity: 0;
+}
+
+.table-card {
+    animation: fadeInUp 0.6s ease 0.3s forwards;
+    opacity: 0;
+}
+
+/* ============================================
+   BADGE DE SITUAÇÃO (adicional)
+   ============================================ */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.status-badge.active {
+    background: #e7f7ef;
+    color: #147a42;
+}
+
+.status-badge.inactive {
+    background: #f1f3f5;
+    color: #6c757d;
+}
+
+.status-badge i {
+    font-size: 0.6rem;
+}
+</style>
+
+<div class="container-fluid px-3 px-md-4">
+
+    <!-- ============================================
+    PAGE HEADER
+    ============================================ -->
+    <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="header-wrap">
+            <div class="header-icon">
+                <i class="fa-solid fa-hands-holding-circle"></i>
+            </div>
+
+            <div>
+                <h1>Sistema SEAS</h1>
+                <p class="text-muted">
+                    <i class="fa-regular fa-compass me-1"></i>
+                    Gestão e Acompanhamento de Pessoas em Situação de Rua
+                </p>
+            </div>
+        </div>
+
+        <div class="header-badge">
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Usuário: <strong>{{ user }}</strong></span>
+        </div>
+    </div>
+
+    <!-- ============================================
+    MESSAGES / ALERTAS
+    ============================================ -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+                <i class="fa-solid fa-circle-info"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- ============================================
+    SEARCH BOX
+    ============================================ -->
+    <div class="search-box">
+        <h2 class="text-center">
+            <i class="fa-solid fa-magnifying-glass text-primary me-2"></i>
+            Pesquisar pessoa cadastrada
+        </h2>
+
+        <form method="get" action="" class="d-flex justify-content-center flex-wrap gap-2">
+            <input type="text"
+                   name="search"
+                   placeholder="Digite nome, apelido, CPF, cidade ou referência..."
+                   value="{{ request.GET.search }}"
+                   class="form-control"
+                   style="max-width: 580px;"
+                   aria-label="Campo de busca">
+
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-search me-2"></i>
+                Buscar
+            </button>
+
+            {% if request.GET.search %}
+                <a href="?page=1" class="btn btn-outline-secondary">
+                    <i class="fa-solid fa-times me-2"></i>
+                    Limpar
+                </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- ============================================
+    STATUS CARDS
+    ============================================ -->
+    <div class="status-cards">
+        <div class="status-card">
+            <div class="icon-wrapper">
+                <i class="fa-solid fa-people-group"></i>
+            </div>
+            <h4>Total de Pessoas Cadastradas</h4>
+            <span>{{ total_pessoas|default:"0" }}</span>
+        </div>
+
+        <div class="status-card" style="border-left-color: #28a745;">
+            <div class="icon-wrapper" style="background: rgba(40, 167, 69, 0.08);">
+                <i class="fa-solid fa-location-dot" style="color: #28a745;"></i>
+            </div>
+            <h4>Total em Sarandi</h4>
+            <span>{{ total_sarandi|default:"0" }}</span>
+        </div>
+
+        <div class="status-card" style="border-left-color: #fd7e14;">
+            <div class="icon-wrapper" style="background: rgba(253, 126, 20, 0.08);">
+                <i class="fa-solid fa-city" style="color: #fd7e14;"></i>
+            </div>
+            <h4>Total em Maringá</h4>
+            <span>{{ total_maringa|default:"0" }}</span>
+        </div>
+    </div>
+
+    <!-- ============================================
+    TABLE
+    ============================================ -->
+    <div class="table-card">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th><i class="fa-regular fa-calendar"></i>Cadastro</th>
+                        <th><i class="fa-regular fa-image"></i>Foto</th>
+                        <th><i class="fa-regular fa-user"></i>Nome</th>
+                        <th><i class="fa-regular fa-id-card"></i>Apelido</th>
+                        <th><i class="fa-regular fa-venus-mars"></i>Sexo</th>
+                        <th><i class="fa-regular fa-person"></i>Traços</th>
+                        <th><i class="fa-regular fa-cake"></i>Nascimento</th>
+                        <th><i class="fa-regular fa-clock"></i>Idade</th>
+                        <th><i class="fa-regular fa-location-dot"></i>Origem</th>
+                        <th><i class="fa-regular fa-address-card"></i>CPF</th>
+                        <th><i class="fa-regular fa-file-circle-check"></i>CadÚnico</th>
+                        <th><i class="fa-regular fa-hand-holding-dollar"></i>Bolsa Família</th>
+                        <th><i class="fa-regular fa-wheelchair"></i>BPC/LOAS</th>
+                        <th><i class="fa-regular fa-graduation-cap"></i>Escolaridade</th>
+                        <th><i class="fa-regular fa-ring"></i>Estado Civil</th>
+                        <th><i class="fa-regular fa-triangle-exclamation"></i>Motivos</th>
+                        <th><i class="fa-regular fa-clipboard"></i>Observações</th>
+                        <th><i class="fa-regular fa-phone"></i>Contato Familiar</th>
+                        <th><i class="fa-regular fa-users"></i>Nome Familiar</th>
+                        <th><i class="fa-regular fa-gears"></i>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for pessoa in page_obj %}
+                        <tr onclick="window.location.href='{% url 'detalhes_pessoa' pk=pessoa.pk %}'" style="cursor:pointer;">
+                            <!-- Data Cadastro -->
+                            <td>{{ pessoa.data_cadastro|date:"d/m/Y"|default:"-" }}</td>
+
+                            <!-- Foto -->
+                            <td>
+                                {% if pessoa.foto %}
+                                    <img src="{{ pessoa.foto.url }}" class="profile-image" alt="Foto de {{ pessoa.nome_completo }}" loading="lazy">
+                                {% else %}
+                                    <span class="no-photo">
+                                        <i class="fa-regular fa-user"></i>
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Nome -->
+                            <td>
+                                <span class="text-truncate-custom" title="{{ pessoa.nome_completo|default:'-' }}">
+                                    {{ pessoa.nome_completo|default:"-"|title }}
+                                </span>
+                            </td>
+
+                            <!-- Apelido -->
+                            <td>{{ pessoa.apelido|default:"-"|title }}</td>
+
+                            <!-- Sexo -->
+                            <td>{{ pessoa.get_sexo_display|default:"Não informado" }}</td>
+
+                            <!-- Traços Físicos -->
+                            <td>
+                                <span class="text-truncate-custom" title="{{ pessoa.tracos_fisicos|default:'-' }}">
+                                    {{ pessoa.tracos_fisicos|default:"-"|title }}
+                                </span>
+                            </td>
+
+                            <!-- Nascimento (mascarado) -->
+                            <td class="masked">
+                                {% if pessoa.data_nascimento %}
+                                    **/**/{{ pessoa.data_nascimento|date:"Y" }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <!-- Idade -->
+                            <td>
+                                {% if pessoa.calcular_idade %}
+                                    {{ pessoa.calcular_idade }} anos
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <!-- Origem -->
+                            <td>{{ pessoa.cidade_origem|default:"-"|title }}</td>
+
+                            <!-- CPF (mascarado) -->
+                            <td class="masked cpf-mascarado">
+                                {{ pessoa.cpf|default:"-" }}
+                            </td>
+
+                            <!-- CadÚnico -->
+                            <td>
+                                {% if pessoa.cadastro_unico %}
+                                    <span class="badge-soft badge-yes">
+                                        <i class="fa-regular fa-circle-check"></i> Sim
+                                    </span>
+                                {% else %}
+                                    <span class="badge-soft badge-no">
+                                        <i class="fa-regular fa-circle-xmark"></i> Não
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Bolsa Família -->
+                            <td>
+                                {% if pessoa.bolsa_familia %}
+                                    <span class="badge-soft badge-yes">
+                                        <i class="fa-regular fa-circle-check"></i> Sim
+                                    </span>
+                                {% else %}
+                                    <span class="badge-soft badge-no">
+                                        <i class="fa-regular fa-circle-xmark"></i> Não
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- BPC/LOAS -->
+                            <td>
+                                {% if pessoa.bpc_loas %}
+                                    <span class="badge-soft badge-yes">
+                                        <i class="fa-regular fa-circle-check"></i> Sim
+                                    </span>
+                                {% else %}
+                                    <span class="badge-soft badge-no">
+                                        <i class="fa-regular fa-circle-xmark"></i> Não
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Escolaridade -->
+                            <td>{{ pessoa.escolaridade|default:"-"|title }}</td>
+
+                            <!-- Estado Civil -->
+                            <td>{{ pessoa.estado_civil|default:"-"|title }}</td>
+
+                            <!-- Motivos -->
+                            <td>
+                                <span class="text-truncate-custom" title="{{ pessoa.motivos_situacao_rua|default:'-' }}">
+                                    {{ pessoa.motivos_situacao_rua|default:"-"|title|truncatechars:35 }}
+                                </span>
+                            </td>
+
+                            <!-- Observações -->
+                            <td>
+                                <span class="text-truncate-custom" title="{{ pessoa.observacoes|default:'-' }}">
+                                    {{ pessoa.observacoes|default:"-"|truncatechars:35 }}
+                                </span>
+                            </td>
+
+                            <!-- Contato Familiar -->
+                            <td>{{ pessoa.contato_familiar|default:"-"|title }}</td>
+
+                            <!-- Nome Familiar -->
+                            <td>{{ pessoa.contato_familiar_nome|default:"-"|title }}</td>
+
+                            <!-- Ações -->
+                            <td onclick="event.stopPropagation();">
+                                <div class="actions-modern">
+                                    <a href="{% url 'detalhes_pessoa' pk=pessoa.pk %}"
+                                       class="action-item action-view"
+                                       data-tooltip="Ver detalhes">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+
+                                    <a href="{% url 'editar_pessoa' pk=pessoa.pk %}"
+                                       class="action-item action-edit"
+                                       data-tooltip="Editar cadastro">
+                                        <i class="fa-regular fa-pen-to-square"></i>
+                                    </a>
+
+                                    <a href="{% url 'excluir_pessoa' pk=pessoa.pk %}"
+                                       class="action-item action-delete"
+                                       data-tooltip="Excluir cadastro"
+                                       onclick="return confirm('Tem certeza que deseja excluir este registro? Esta ação não pode ser desfeita.');">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="20">
+                                <div class="empty-state">
+                                    <i class="fa-regular fa-face-frown"></i>
+                                    <h4>Nenhuma pessoa encontrada</h4>
+                                    <p class="text-muted">
+                                        {% if request.GET.search %}
+                                            Nenhum resultado encontrado para "<strong>{{ request.GET.search }}</strong>".
+                                            Tente ajustar os termos da busca.
+                                        {% else %}
+                                            Não há pessoas cadastradas no momento.
+                                            Clique em "Novo Cadastro" para começar.
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ============================================
+    PAGINATION
+    ============================================ -->
+    {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pagination-area">
+            {% if page_obj.has_previous %}
+                <a class="btn btn-outline-primary btn-sm"
+                   href="?search={{ request.GET.search }}&page=1"
+                   title="Primeira página">
+                    <i class="fa-solid fa-angles-left"></i>
+                </a>
+
+                <a class="btn btn-outline-primary btn-sm"
+                   href="?search={{ request.GET.search }}&page={{ page_obj.previous_page_number }}"
+                   title="Página anterior">
+                    <i class="fa-solid fa-angle-left"></i>
+                    Anterior
+                </a>
+            {% endif %}
+
+            <span class="fw-bold">
+                Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+            </span>
+
+            <form method="get" class="d-flex align-items-center gap-1">
+                <input type="hidden" name="search" value="{{ request.GET.search }}">
+
+                <label for="page-input" class="visually-hidden">Ir para página</label>
+                <input type="number"
+                       id="page-input"
+                       name="page"
+                       min="1"
+                       max="{{ page_obj.paginator.num_pages }}"
+                       value="{{ page_obj.number }}"
+                       class="form-control form-control-sm"
+                       style="width:70px;text-align:center;"
+                       aria-label="Número da página">
+
+                <button type="submit" class="btn btn-primary btn-sm" title="Ir para página">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            {% if page_obj.has_next %}
+                <a class="btn btn-outline-primary btn-sm"
+                   href="?search={{ request.GET.search }}&page={{ page_obj.next_page_number }}"
+                   title="Próxima página">
+                    Próxima
+                    <i class="fa-solid fa-angle-right"></i>
+                </a>
+
+                <a class="btn btn-outline-primary btn-sm"
+                   href="?search={{ request.GET.search }}&page={{ page_obj.paginator.num_pages }}"
+                   title="Última página">
+                    <i class="fa-solid fa-angles-right"></i>
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+
+<!-- ============================================
+SCRIPTS
+============================================ -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    // ============================================
+    // MÁSCARA DE CPF
+    // ============================================
+    document.querySelectorAll(".cpf-mascarado").forEach(function(el) {
+        let cpf = el.innerText.replace(/\D/g, "");
+
+        if (cpf.length === 11) {
+            el.innerText = cpf.replace(
+                /(\d{3})(\d{3})(\d{3})(\d{2})/,
+                "$1.***.***-$4"
+            );
+        } else if (cpf.length > 0) {
+            el.innerText = cpf;
+        } else {
+            el.innerText = "-";
+        }
+    });
+
+    // ============================================
+    // AUTO-DISMISS DE MENSAGENS (5 segundos)
+    // ============================================
+    document.querySelectorAll('.alert').forEach(function(alert) {
+        setTimeout(function() {
+            const closeBtn = alert.querySelector('.btn-close');
+            if (closeBtn) {
+                closeBtn.click();
+            }
+        }, 6000);
+    });
+
+    // ============================================
+    // SHORTCUT: Ctrl+F para focar na busca
+    // ============================================
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+            e.preventDefault();
+            const searchInput = document.querySelector('.search-box .form-control');
+            if (searchInput) {
+                searchInput.focus();
+                searchInput.select();
+            }
+        }
+    });
+
+    // ============================================
+    // MENSAGEM DE CONFIRMAÇÃO PARA EXCLUSÃO
+    // ============================================
+    document.querySelectorAll('.action-delete').forEach(function(link) {
+        link.addEventListener('click', function(e) {
+            if (!confirm('⚠️ Tem certeza que deseja excluir este registro?\n\nEsta ação não pode ser desfeita.')) {
+                e.preventDefault();
+            }
+        });
+    });
+
+    // ============================================
+    // EFEITO DE DESTAQUE NAS LINHAS DA TABELA
+    // ============================================
+    document.querySelectorAll('tbody tr').forEach(function(row) {
+        row.addEventListener('mouseenter', function() {
+            this.style.backgroundColor = '#edf7ff';
+        });
+        row.addEventListener('mouseleave', function() {
+            this.style.backgroundColor = '';
+        });
+    });
+
+    console.log('✅ SEAS - Sistema Especializado em Abordagem Social carregado com sucesso!');
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Encaminhamentos - SEAS{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4 mb-5">
+
+    <div class="card shadow border-0 rounded-4">
+
+        <div class="card-header bg-primary text-white rounded-top-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h4 class="mb-0">
+                    <i class="bi bi-share-fill me-1"></i>
+                    Encaminhamentos
+                </h4>
+                <small>Registro e acompanhamento dos encaminhamentos realizados</small>
+            </div>
+
+            <a href="{% url 'criar_encaminhamento' %}" class="btn btn-light text-primary fw-semibold">
+                <i class="bi bi-plus-circle me-1"></i>
+                Novo Encaminhamento
+            </a>
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="alert alert-info d-flex align-items-center gap-2">
+                <i class="bi bi-info-circle-fill"></i>
+                <span>
+                    Total de encaminhamentos encontrados:
+                    <strong>{{ encaminhamentos|length }}</strong>
+                </span>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover table-striped align-middle">
+
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Data</th>
+                            <th>Pessoa</th>
+                            <th>Local</th>
+                            <th>Demanda</th>
+                            <th>Observações</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for encaminhamento in encaminhamentos %}
+                        <tr>
+                            <td>
+                                <strong>
+                                    {{ encaminhamento.data_encaminhamento|date:"d/m/Y" }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                <i class="bi bi-person-circle text-primary me-1"></i>
+                                {{ encaminhamento.pessoa.nome_completo|title }}
+                            </td>
+
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    {{ encaminhamento.local_encaminhamento|default:"-" }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ encaminhamento.demanda|default:"-"|capfirst }}
+                            </td>
+
+                            <td>
+                                {{ encaminhamento.observacoes|default:"-"|capfirst|truncatechars:80 }}
+                            </td>
+
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-2 flex-wrap">
+
+                                    <a href="{% url 'editar_encaminhamento' encaminhamento.id %}"
+                                       class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil-square me-1"></i>
+                                        Editar
+                                    </a>
+
+                                    <a href="{% url 'excluir_encaminhamento' encaminhamento.id %}"
+                                       class="btn btn-sm btn-danger"
+                                       onclick="return confirm('Tem certeza que deseja excluir este encaminhamento?');">
+                                        <i class="bi bi-trash me-1"></i>
+                                        Excluir
+                                    </a>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Nenhum encaminhamento encontrado.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

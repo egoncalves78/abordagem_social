@@ -1,0 +1,798 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .enc-page {
+        padding: 30px 0;
+        background: #f4f7fb;
+        min-height: 100vh;
+    }
+
+    .enc-header {
+        background: linear-gradient(135deg, #004b8d, #0077b6);
+        border-radius: 22px;
+        padding: 28px;
+        color: #fff;
+        margin-bottom: 24px;
+        box-shadow: 0 10px 30px rgba(0, 75, 141, .25);
+    }
+
+    .enc-header h2 {
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    .enc-header p {
+        margin: 0;
+        opacity: .9;
+    }
+
+    .enc-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: end;
+    }
+
+    .enc-card {
+        background: #fff;
+        border-radius: 18px;
+        border: 1px solid #e5eaf0;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, .06);
+        margin-bottom: 20px;
+    }
+
+    .enc-card-body {
+        padding: 20px;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .summary-item {
+        background: #fff;
+        border: 1px solid #e5eaf0;
+        border-radius: 16px;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, .05);
+    }
+
+    .summary-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e8f2ff;
+        color: #005a9c;
+        font-size: 22px;
+    }
+
+    .summary-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1;
+    }
+
+    .summary-label {
+        font-size: .82rem;
+        color: #64748b;
+        margin-top: 4px;
+    }
+
+    .filters-form {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr auto;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .filter-label {
+        font-size: .78rem;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 5px;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 12px;
+        border: 1px solid #dbe4ef;
+        padding: 10px 12px;
+        font-size: .9rem;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #0077b6;
+        box-shadow: 0 0 0 4px rgba(0, 119, 182, .12);
+    }
+
+    .active-filters {
+        margin-top: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .filter-chip {
+        background: #eef6ff;
+        color: #005a9c;
+        border: 1px solid #cfe7ff;
+        border-radius: 999px;
+        padding: 5px 11px;
+        font-size: .78rem;
+        font-weight: 600;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    .enc-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .enc-table thead th {
+        background: #f1f6fb;
+        color: #334155;
+        padding: 13px 14px;
+        font-size: .76rem;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        border-bottom: 1px solid #dbe4ef;
+        white-space: nowrap;
+    }
+
+    .enc-table tbody td {
+        padding: 14px;
+        border-bottom: 1px solid #eef2f7;
+        vertical-align: middle;
+        font-size: .9rem;
+    }
+
+    .enc-table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+    .date-pill {
+        width: 72px;
+        border-radius: 14px;
+        background: #eef6ff;
+        text-align: center;
+        padding: 8px 6px;
+        border: 1px solid #d7ebff;
+    }
+
+    .date-pill strong {
+        display: block;
+        font-size: 1.2rem;
+        color: #005a9c;
+        line-height: 1;
+    }
+
+    .date-pill span {
+        display: block;
+        font-size: .68rem;
+        color: #64748b;
+        font-weight: 700;
+        margin-top: 3px;
+    }
+
+    .person-box,
+    .service-box,
+    .resp-box {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .person-box strong,
+    .service-box strong,
+    .resp-box strong {
+        color: #0f172a;
+    }
+
+    .person-box small,
+    .service-box small,
+    .resp-box small {
+        color: #64748b;
+        font-size: .75rem;
+    }
+
+    .rede-badge,
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: .76rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .rede-badge {
+        background: #f1f5f9;
+        color: #334155;
+    }
+
+    .status-pendente {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .status-andamento {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .status-concluido {
+        background: #ecfdf5;
+        color: #047857;
+    }
+
+    .status-cancelado {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .action-group {
+        display: flex;
+        gap: 7px;
+        justify-content: center;
+    }
+
+    .action-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 15px;
+        transition: .2s;
+    }
+
+    .action-view {
+        background: #e0f2fe;
+        color: #0369a1;
+    }
+
+    .action-edit {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .action-delete {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(.95);
+    }
+
+    .empty-box {
+        text-align: center;
+        padding: 45px 20px;
+        color: #64748b;
+    }
+
+    .empty-box .icon {
+        font-size: 3rem;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    .pagination-area {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 18px 20px;
+        border-top: 1px solid #eef2f7;
+        background: #f8fafc;
+        border-radius: 0 0 18px 18px;
+    }
+
+    .pagination-buttons {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .page-mini {
+        min-width: 36px;
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 10px;
+        border: 1px solid #dbe4ef;
+        background: #fff;
+        color: #334155;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .85rem;
+    }
+
+    .page-mini.current {
+        background: #005a9c;
+        color: #fff;
+        border-color: #005a9c;
+    }
+
+    @media (max-width: 992px) {
+        .filters-form {
+            grid-template-columns: 1fr;
+        }
+
+        .enc-actions {
+            justify-content: start;
+            margin-top: 16px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .enc-header {
+            padding: 22px;
+        }
+
+        .enc-table thead {
+            display: none;
+        }
+
+        .enc-table tbody tr {
+            display: block;
+            background: #fff;
+            margin-bottom: 14px;
+            border: 1px solid #e5eaf0;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .enc-table tbody td {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        .enc-table tbody td::before {
+            content: attr(data-label);
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .date-pill {
+            margin-left: auto;
+        }
+    }
+</style>
+
+<div class="enc-page">
+
+    <div class="container">
+
+        <div class="enc-header">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h2>
+                        <i class="bi bi-diagram-3-fill me-2"></i>
+                        Lista de Encaminhamentos
+                    </h2>
+                    <p>
+                        Controle dos encaminhamentos realizados para a rede socioassistencial e intersetorial.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="enc-actions">
+                        <a href="{% url 'relatorio_encaminhamentos' %}" class="btn btn-light text-primary fw-semibold">
+                            <i class="bi bi-bar-chart-fill me-1"></i>
+                            Relatório
+                        </a>
+
+                        <a href="{% url 'novo_encaminhamento' %}" class="btn btn-warning fw-semibold">
+                            <i class="bi bi-plus-circle-fill me-1"></i>
+                            Novo Encaminhamento
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+
+            <div class="summary-item">
+                <div class="summary-icon">
+                    <i class="bi bi-folder2-open"></i>
+                </div>
+                <div>
+                    <div class="summary-value">{{ total_encaminhamentos }}</div>
+                    <div class="summary-label">Total Geral</div>
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-icon">
+                    <i class="bi bi-list-check"></i>
+                </div>
+                <div>
+                    <div class="summary-value">{{ page_obj.object_list|length }}</div>
+                    <div class="summary-label">Nesta Página</div>
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-icon">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div>
+                    <div class="summary-value" id="countPendente">0</div>
+                    <div class="summary-label">Pendentes</div>
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-icon">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <div>
+                    <div class="summary-value" id="countConcluido">0</div>
+                    <div class="summary-label">Concluídos</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="enc-card">
+            <div class="enc-card-body">
+
+                <form method="get" class="filters-form">
+
+                    <div>
+                        <label class="filter-label">Busca geral</label>
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               placeholder="Nome, CPF, serviço ou responsável..."
+                               value="{{ search }}">
+                    </div>
+
+                    <div>
+                        <label class="filter-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">Todos os status</option>
+                            {% for value, label in STATUS_CHOICES %}
+                                <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="filter-label">Tipo de Rede</label>
+                        <select name="tipo_rede" class="form-select">
+                            <option value="">Todos os tipos</option>
+                            {% for value, label in TIPO_REDE_CHOICES %}
+                                <option value="{{ value }}" {% if tipo_rede_filter == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1"></i>
+                            Filtrar
+                        </button>
+
+                        <a href="{% url 'lista_encaminhamentos' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i>
+                            Limpar
+                        </a>
+                    </div>
+
+                </form>
+
+                {% if search or status_filter or tipo_rede_filter %}
+                <div class="active-filters">
+                    <strong class="text-muted small">Filtros ativos:</strong>
+
+                    {% if search %}
+                        <span class="filter-chip">
+                            Busca: "{{ search }}"
+                        </span>
+                    {% endif %}
+
+                    {% if status_filter %}
+                        <span class="filter-chip">
+                            Status: {{ status_filter }}
+                        </span>
+                    {% endif %}
+
+                    {% if tipo_rede_filter %}
+                        <span class="filter-chip">
+                            Rede: {{ tipo_rede_filter }}
+                        </span>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <div class="enc-card">
+
+            <div class="table-wrap">
+
+                <table class="enc-table">
+
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Pessoa</th>
+                            <th>Rede</th>
+                            <th>Serviço</th>
+                            <th>Responsável</th>
+                            <th>Status</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for enc in page_obj %}
+
+                        <tr>
+                            <td data-label="Data">
+                                <div class="date-pill">
+                                    <strong>{{ enc.data_encaminhamento|date:"d" }}</strong>
+                                    <span>{{ enc.data_encaminhamento|date:"M"|upper }}</span>
+                                    <span>{{ enc.data_encaminhamento|date:"Y" }}</span>
+                                </div>
+                            </td>
+
+                            <td data-label="Pessoa">
+                                <div class="person-box">
+                                    <strong>
+                                        <i class="bi bi-person-circle text-primary me-1"></i>
+                                        {{ enc.pessoa.nome }}
+                                    </strong>
+
+                                    {% if enc.pessoa.cpf %}
+                                        <small>
+                                            CPF:
+                                            {{ enc.pessoa.cpf|slice:"0:3" }}.***.***-{{ enc.pessoa.cpf|slice:"-2:" }}
+                                        </small>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <td data-label="Rede">
+                                <span class="rede-badge">
+                                    <i class="bi bi-building"></i>
+                                    {{ enc.get_tipo_rede_display }}
+                                </span>
+                            </td>
+
+                            <td data-label="Serviço">
+                                <div class="service-box">
+                                    <strong>{{ enc.nome_servico|truncatechars:35 }}</strong>
+
+                                    {% if enc.contato %}
+                                        <small>
+                                            <i class="bi bi-telephone me-1"></i>
+                                            {{ enc.contato|truncatechars:20 }}
+                                        </small>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <td data-label="Responsável">
+                                <div class="resp-box">
+                                    <strong>{{ enc.responsavel }}</strong>
+                                    <small>
+                                        Usuário:
+                                        {{ enc.usuario_responsavel|default:"N/A" }}
+                                    </small>
+                                </div>
+                            </td>
+
+                            <td data-label="Status">
+
+                                {% if enc.status == 'pendente' %}
+                                    <span class="status-badge status-pendente">
+                                        <i class="bi bi-hourglass-split"></i>
+                                        Pendente
+                                    </span>
+
+                                {% elif enc.status == 'andamento' %}
+                                    <span class="status-badge status-andamento">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                        Em Andamento
+                                    </span>
+
+                                {% elif enc.status == 'concluido' %}
+                                    <span class="status-badge status-concluido">
+                                        <i class="bi bi-check-circle"></i>
+                                        Concluído
+                                    </span>
+
+                                {% elif enc.status == 'cancelado' %}
+                                    <span class="status-badge status-cancelado">
+                                        <i class="bi bi-x-circle"></i>
+                                        Cancelado
+                                    </span>
+
+                                {% else %}
+                                    <span class="status-badge">
+                                        {{ enc.status|default:"-" }}
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <td data-label="Ações">
+                                <div class="action-group">
+
+                                    <a href="{% url 'detalhes_encaminhamento' enc.pk %}"
+                                       class="action-btn action-view"
+                                       title="Visualizar">
+                                        <i class="bi bi-eye-fill"></i>
+                                    </a>
+
+                                    <a href="{% url 'editar_encaminhamento' enc.pk %}"
+                                       class="action-btn action-edit"
+                                       title="Editar">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <a href="{% url 'excluir_encaminhamento' enc.pk %}"
+                                       class="action-btn action-delete"
+                                       title="Excluir"
+                                       onclick="return confirm('Tem certeza que deseja excluir este encaminhamento?');">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </a>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-box">
+                                    <span class="icon">
+                                        <i class="bi bi-inbox"></i>
+                                    </span>
+
+                                    <h4>Nenhum encaminhamento encontrado</h4>
+
+                                    <p>
+                                        Não há encaminhamentos cadastrados com os filtros selecionados.
+                                    </p>
+
+                                    <a href="{% url 'novo_encaminhamento' %}" class="btn btn-primary">
+                                        <i class="bi bi-plus-circle me-1"></i>
+                                        Criar encaminhamento
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% if page_obj.has_other_pages %}
+            <div class="pagination-area">
+
+                <div class="text-muted small">
+                    Mostrando
+                    <strong>{{ page_obj.start_index }}</strong>
+                    a
+                    <strong>{{ page_obj.end_index }}</strong>
+                    de
+                    <strong>{{ page_obj.paginator.count }}</strong>
+                    encaminhamentos
+                </div>
+
+                <div class="pagination-buttons">
+
+                    {% if page_obj.has_previous %}
+                        <a class="page-mini"
+                           href="?page=1{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if tipo_rede_filter %}&tipo_rede={{ tipo_rede_filter }}{% endif %}">
+                            ««
+                        </a>
+
+                        <a class="page-mini"
+                           href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if tipo_rede_filter %}&tipo_rede={{ tipo_rede_filter }}{% endif %}">
+                            «
+                        </a>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+
+                        {% if num == page_obj.number %}
+                            <span class="page-mini current">
+                                {{ num }}
+                            </span>
+
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <a class="page-mini"
+                               href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if tipo_rede_filter %}&tipo_rede={{ tipo_rede_filter }}{% endif %}">
+                                {{ num }}
+                            </a>
+                        {% endif %}
+
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <a class="page-mini"
+                           href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if tipo_rede_filter %}&tipo_rede={{ tipo_rede_filter }}{% endif %}">
+                            »
+                        </a>
+
+                        <a class="page-mini"
+                           href="?page={{ page_obj.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if tipo_rede_filter %}&tipo_rede={{ tipo_rede_filter }}{% endif %}">
+                            »»
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const pendentes = document.querySelectorAll('.status-pendente').length;
+    const concluidos = document.querySelectorAll('.status-concluido').length;
+
+    const countPendente = document.getElementById('countPendente');
+    const countConcluido = document.getElementById('countConcluido');
+
+    if (countPendente) {
+        countPendente.textContent = pendentes;
+    }
+
+    if (countConcluido) {
+        countConcluido.textContent = concluidos;
+    }
+});
+</script>
+
+{% endblock %}

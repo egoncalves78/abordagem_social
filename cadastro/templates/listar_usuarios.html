@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SEAS | Usuários Cadastrados{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow-lg border-0">
+
+        <div class="card-header bg-primary text-white">
+            <h2 class="mb-1">
+                <i class="fas fa-users"></i>
+                Usuários Cadastrados
+            </h2>
+            <small>
+                <i class="fas fa-calendar-alt"></i>
+                {{ now }}
+            </small>
+        </div>
+
+        <div class="card-body table-responsive">
+
+            <table class="table table-hover table-striped align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Usuário</th>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Tipo de Usuário</th>
+                        <th>Status</th>
+                        <th>Último Login</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for usuario in usuarios %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>{{ usuario.username }}</td>
+
+                        <td>
+                            {% if usuario.first_name or usuario.last_name %}
+                                {{ usuario.first_name }} {{ usuario.last_name }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if usuario.email %}
+                                {{ usuario.email }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if usuario.tipo_usuario == 'SEAS' %}
+                                <span class="badge bg-primary">
+                                    <i class="fas fa-street-view"></i>
+                                    SEAS
+                                </span>
+
+                            {% elif usuario.tipo_usuario == 'CONVIDADO' %}
+                                <span class="badge bg-secondary">
+                                    <i class="fas fa-user-clock"></i>
+                                    Convidado
+                                </span>
+
+                            {% elif usuario.tipo_usuario == 'REDE' %}
+                                <span class="badge bg-info text-dark">
+                                    <i class="fas fa-network-wired"></i>
+                                    Rede Socioassistencial
+                                </span>
+
+                            {% else %}
+                                <span class="badge bg-light text-dark border">
+                                    <i class="fas fa-question-circle"></i>
+                                    Não informado
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if usuario.is_active %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check-circle"></i>
+                                    Ativo
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-times-circle"></i>
+                                    Inativo
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if usuario.last_login %}
+                                {{ usuario.last_login|date:"d/m/Y H:i" }}
+                            {% else %}
+                                Nunca acessou
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="fas fa-user-slash fa-2x mb-3"></i>
+                            <h5>Nenhum usuário cadastrado.</h5>
+                        </td>
+                    </tr>
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="card-footer text-end">
+            <strong>Total de usuários:</strong>
+            <span class="badge bg-primary">
+                {{ usuarios|length }}
+            </span>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

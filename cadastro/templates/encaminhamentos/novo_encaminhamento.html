@@ -1,0 +1,625 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    body {
+        background: #f4f7fb;
+    }
+
+    .encaminhamento-page {
+        max-width: 1100px;
+        margin: 30px auto;
+    }
+
+    .top-box {
+        background: linear-gradient(135deg, #005a9c, #0085c7);
+        color: white;
+        padding: 30px;
+        border-radius: 22px;
+        box-shadow: 0 10px 30px rgba(0, 90, 156, .25);
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .top-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 18px;
+        background: rgba(255,255,255,.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 34px;
+    }
+
+    .top-box h2 {
+        margin: 0;
+        font-weight: 800;
+    }
+
+    .top-box p {
+        margin: 6px 0 0;
+        opacity: .92;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 22px;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, .08);
+        border: 1px solid #e5eaf0;
+        overflow: hidden;
+    }
+
+    .form-section {
+        padding: 26px 30px;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+    .form-section:last-child {
+        border-bottom: none;
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 20px;
+    }
+
+    .section-title i {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: #e8f2ff;
+        color: #005a9c;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: #334155;
+        font-size: .9rem;
+        margin-bottom: 7px;
+        display: block;
+    }
+
+    .required::after {
+        content: " *";
+        color: #dc2626;
+    }
+
+    .field-box {
+        display: flex;
+        border: 1.5px solid #dbe4ef;
+        border-radius: 14px;
+        overflow: hidden;
+        background: white;
+        transition: .2s;
+    }
+
+    .field-box:focus-within {
+        border-color: #0077b6;
+        box-shadow: 0 0 0 4px rgba(0, 119, 182, .12);
+    }
+
+    .field-icon {
+        width: 46px;
+        background: #f1f6fb;
+        color: #005a9c;
+        border-right: 1px solid #dbe4ef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .field-box select,
+    .field-box input,
+    .field-box textarea {
+        width: 100%;
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+        padding: 12px;
+        font-size: .93rem;
+        background: white;
+    }
+
+    .field-box textarea {
+        min-height: 115px;
+        resize: vertical;
+    }
+
+    .form-help {
+        display: block;
+        margin-top: 6px;
+        font-size: .76rem;
+        color: #64748b;
+    }
+
+    .form-error {
+        margin-top: 7px;
+        color: #dc2626;
+        font-size: .82rem;
+        font-weight: 600;
+    }
+
+    .person-preview {
+        display: none;
+        margin-top: 10px;
+        padding: 12px;
+        border-radius: 14px;
+        background: #f8fbff;
+        border: 1px solid #dbeafe;
+        border-left: 4px solid #0077b6;
+        gap: 16px;
+        flex-wrap: wrap;
+        font-size: .84rem;
+        color: #334155;
+    }
+
+    .actions-bar {
+        padding: 24px 30px;
+        background: #f8fafc;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .btn-save,
+    .btn-cancel {
+        border-radius: 12px;
+        padding: 12px 22px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: .2s;
+    }
+
+    .btn-save {
+        background: #005a9c;
+        color: white;
+        border: none;
+    }
+
+    .btn-save:hover {
+        background: #00457a;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-cancel {
+        background: white;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+    }
+
+    .btn-cancel:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    @media(max-width: 768px) {
+        .top-box {
+            flex-direction: column;
+            text-align: center;
+            padding: 24px;
+        }
+
+        .grid-2 {
+            grid-template-columns: 1fr;
+        }
+
+        .form-section {
+            padding: 22px;
+        }
+
+        .actions-bar {
+            flex-direction: column;
+        }
+
+        .btn-save,
+        .btn-cancel {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container encaminhamento-page">
+
+    <div class="top-box">
+        <div class="top-icon">
+            <i class="bi bi-send-check-fill"></i>
+        </div>
+
+        <div>
+            <h2>{{ titulo|default:"Novo Encaminhamento" }}</h2>
+            <p>Registre o encaminhamento da pessoa atendida para a rede socioassistencial.</p>
+        </div>
+    </div>
+
+    <form method="post" id="formEncaminhamento" novalidate>
+        {% csrf_token %}
+
+        <div class="form-card">
+
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="bi bi-person-badge"></i>
+                    Dados da Pessoa
+                </div>
+
+                <div class="form-group">
+                    <label for="id_pessoa" class="form-label required">Pessoa Atendida</label>
+
+                    <div class="field-box">
+                        <span class="field-icon">
+                            <i class="bi bi-person-circle"></i>
+                        </span>
+
+                        <select name="pessoa" id="id_pessoa" required>
+                            <option value="">Selecione uma pessoa</option>
+
+                            {% for pessoa in pessoas %}
+                                <option value="{{ pessoa.id }}"
+                                        data-cpf="{{ pessoa.cpf|default:'---' }}"
+                                        data-documento="{{ pessoa.documento|default:'---' }}"
+                                        {% if form.pessoa.value|stringformat:"s" == pessoa.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ pessoa.nome_completo|default:"Sem Nome Informado"|title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="person-preview" id="pessoaInfoDisplay">
+                        <span>
+                            <strong>CPF:</strong>
+                            <span id="infoCpf">---</span>
+                        </span>
+
+                        <span>
+                            <strong>Documento:</strong>
+                            <span id="infoDocumento">---</span>
+                        </span>
+                    </div>
+
+                    <small class="form-help">Selecione a pessoa que será encaminhada.</small>
+
+                    {% if form.pessoa.errors %}
+                        <div class="form-error">{{ form.pessoa.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="bi bi-building"></i>
+                    Dados do Encaminhamento
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="{{ form.tipo_rede.id_for_label }}" class="form-label required">
+                            Tipo de Rede
+                        </label>
+
+                        <div class="field-box">
+                            <span class="field-icon">
+                                <i class="bi bi-diagram-3"></i>
+                            </span>
+                            {{ form.tipo_rede }}
+                        </div>
+
+                        <small class="form-help">Selecione o tipo de serviço da rede.</small>
+
+                        {% if form.tipo_rede.errors %}
+                            <div class="form-error">{{ form.tipo_rede.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.nome_servico.id_for_label }}" class="form-label required">
+                            Nome do Serviço/Órgão
+                        </label>
+
+                        <div class="field-box">
+                            <span class="field-icon">
+                                <i class="bi bi-hospital"></i>
+                            </span>
+                            {{ form.nome_servico }}
+                        </div>
+
+                        <small class="form-help">Ex: CRAS, CREAS, UBS, Conselho Tutelar.</small>
+
+                        {% if form.nome_servico.errors %}
+                            <div class="form-error">{{ form.nome_servico.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="{{ form.responsavel.id_for_label }}" class="form-label required">
+                            Responsável pelo Encaminhamento
+                        </label>
+
+                        <div class="field-box">
+                            <span class="field-icon">
+                                <i class="bi bi-person-workspace"></i>
+                            </span>
+                            {{ form.responsavel }}
+                        </div>
+
+                        {% if form.responsavel.errors %}
+                            <div class="form-error">{{ form.responsavel.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.contato.id_for_label }}" class="form-label">
+                            Contato
+                        </label>
+
+                        <div class="field-box">
+                            <span class="field-icon">
+                                <i class="bi bi-telephone"></i>
+                            </span>
+                            {{ form.contato }}
+                        </div>
+
+                        {% if form.contato.errors %}
+                            <div class="form-error">{{ form.contato.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.endereco_servico.id_for_label }}" class="form-label">
+                        Endereço do Serviço
+                    </label>
+
+                    <div class="field-box">
+                        <span class="field-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </span>
+                        {{ form.endereco_servico }}
+                    </div>
+
+                    {% if form.endereco_servico.errors %}
+                        <div class="form-error">{{ form.endereco_servico.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="bi bi-journal-text"></i>
+                    Motivo e Observações
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.motivo.id_for_label }}" class="form-label required">
+                        Motivo do Encaminhamento
+                    </label>
+
+                    <div class="field-box">
+                        <span class="field-icon">
+                            <i class="bi bi-card-text"></i>
+                        </span>
+                        {{ form.motivo }}
+                    </div>
+
+                    {% if form.motivo.errors %}
+                        <div class="form-error">{{ form.motivo.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.observacoes.id_for_label }}" class="form-label">
+                        Observações Adicionais
+                    </label>
+
+                    <div class="field-box">
+                        <span class="field-icon">
+                            <i class="bi bi-chat-left-text"></i>
+                        </span>
+                        {{ form.observacoes }}
+                    </div>
+
+                    {% if form.observacoes.errors %}
+                        <div class="form-error">{{ form.observacoes.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="bi bi-clipboard-data"></i>
+                    Status e Prazos
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="{{ form.status.id_for_label }}" class="form-label">
+                            Status
+                        </label>
+
+                        <div class="field-box">
+                            <span class="field-icon">
+                                <i class="bi bi-flag"></i>
+                            </span>
+                            {{ form.status }}
+                        </div>
+
+                        {% if form.status.errors %}
+                            <div class="form-error">{{ form.status.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.prazo_estimado.id_for_label }}" class="form-label">
+                            Prazo Estimado para Retorno
+                        </label>
+
+                        <div class="field-box">
+                            <span class="field-icon">
+                                <i class="bi bi-calendar-event"></i>
+                            </span>
+                            {{ form.prazo_estimado }}
+                        </div>
+
+                        {% if form.prazo_estimado.errors %}
+                            <div class="form-error">{{ form.prazo_estimado.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions-bar">
+                <a href="{% url 'lista_encaminhamentos' %}" class="btn-cancel">
+                    <i class="bi bi-arrow-left-circle"></i>
+                    Cancelar
+                </a>
+
+                <button type="submit" class="btn-save" id="submitBtn">
+                    <i class="bi bi-save"></i>
+                    Salvar Encaminhamento
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const pessoaSelect = document.querySelector('#id_pessoa');
+    const pessoaInfoDisplay = document.querySelector('#pessoaInfoDisplay');
+    const infoCpf = document.querySelector('#infoCpf');
+    const infoDocumento = document.querySelector('#infoDocumento');
+    const contatoField = document.querySelector('#id_contato');
+    const form = document.getElementById('formEncaminhamento');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function atualizarPessoaInfo() {
+        if (!pessoaSelect || !pessoaInfoDisplay) return;
+
+        const selectedOption = pessoaSelect.options[pessoaSelect.selectedIndex];
+
+        if (selectedOption && selectedOption.value) {
+            if (infoCpf) {
+                infoCpf.textContent = selectedOption.getAttribute('data-cpf') || '---';
+            }
+
+            if (infoDocumento) {
+                infoDocumento.textContent = selectedOption.getAttribute('data-documento') || '---';
+            }
+
+            pessoaInfoDisplay.style.display = 'flex';
+        } else {
+            pessoaInfoDisplay.style.display = 'none';
+        }
+    }
+
+    if (pessoaSelect) {
+        pessoaSelect.addEventListener('change', atualizarPessoaInfo);
+        atualizarPessoaInfo();
+    }
+
+    if (contatoField) {
+        contatoField.addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, '');
+
+            if (value.length > 11) {
+                value = value.slice(0, 11);
+            }
+
+            if (value.length <= 10) {
+                value = value.replace(/^(\d{2})(\d)/, '($1) $2');
+                value = value.replace(/(\d{4})(\d)/, '$1-$2');
+            } else {
+                value = value.replace(/^(\d{2})(\d)/, '($1) $2');
+                value = value.replace(/(\d{5})(\d)/, '$1-$2');
+            }
+
+            e.target.value = value;
+        });
+    }
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            const pessoa = document.querySelector('#id_pessoa');
+            const tipoRede = document.querySelector('#id_tipo_rede');
+            const nomeServico = document.querySelector('#id_nome_servico');
+            const responsavel = document.querySelector('#id_responsavel');
+            const motivo = document.querySelector('#id_motivo');
+
+            if (pessoa && !pessoa.value) {
+                e.preventDefault();
+                alert('Selecione uma pessoa para o encaminhamento.');
+                pessoa.focus();
+                return;
+            }
+
+            if (tipoRede && !tipoRede.value) {
+                e.preventDefault();
+                alert('Selecione o tipo de rede.');
+                tipoRede.focus();
+                return;
+            }
+
+            if (nomeServico && nomeServico.value.trim().length < 3) {
+                e.preventDefault();
+                alert('Informe o nome do serviço ou órgão.');
+                nomeServico.focus();
+                return;
+            }
+
+            if (responsavel && responsavel.value.trim().length < 3) {
+                e.preventDefault();
+                alert('Informe o responsável pelo encaminhamento.');
+                responsavel.focus();
+                return;
+            }
+
+            if (motivo && motivo.value.trim().length < 10) {
+                e.preventDefault();
+                alert('Descreva melhor o motivo do encaminhamento.');
+                motivo.focus();
+                return;
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Salvando...';
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

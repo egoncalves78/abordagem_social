@@ -1,0 +1,1970 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoramento Educativo — População em Situação de Rua — Sarandi (PR)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary-color: #1e3a8a;
+      --primary-light: #2563eb;
+      --secondary-color: #059669;
+      --warning-color: #d97706;
+      --danger-color: #dc2626;
+      --background-color: #f0f4f8;
+      --card-background: #ffffff;
+      --text-color: #334155;
+      --text-light: #64748b;
+      --border-color: #cbd5e1;
+      --success-color: #059669;
+    }
+    
+    * { box-sizing: border-box; }
+    
+    body, html { 
+      margin:0; 
+      padding:0; 
+      height:100%; 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      background: var(--background-color); 
+      color: var(--text-color);
+    }
+    
+    #map { 
+      height:100%; 
+      width:100%; 
+      z-index: 1;
+    }
+    
+    .app-container {
+      display: flex;
+      height: 100vh;
+      position: relative;
+    }
+    
+    .sidebar {
+      width: 420px;
+      background: var(--card-background);
+      padding: 20px;
+      overflow: auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .sidebar.collapsed { 
+      width: 60px;
+      padding: 15px 10px;
+    }
+    
+    .sidebar.collapsed .sidebar-content { 
+      display: none; 
+    }
+    
+    .toggle-btn { 
+      position: absolute;
+      top: 15px;
+      right: -15px;
+      background: var(--primary-color);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 11;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    
+    .toggle-btn:hover { 
+      background: var(--primary-light); 
+    }
+    
+    .sidebar-header {
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .sidebar-header h1 { 
+      font-size: 22px; 
+      margin: 0 0 8px 0; 
+      color: var(--primary-color); 
+    }
+    
+    .sidebar-header p { 
+      font-size: 14px; 
+      color: var(--text-light);
+      margin: 0;
+      line-height: 1.5;
+    }
+    
+    .help-section {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 20px;
+      background: #e0f2fe;
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary-light);
+    }
+    
+    .help-section h3 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: var(--primary-color);
+    }
+    
+    .help-section ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    
+    .help-section li {
+      margin-bottom: 5px;
+    }
+    
+    .form-section {
+      margin-bottom: 20px;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-color);
+    }
+    
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    
+    .btn-primary {
+      background: var(--primary-color);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-light);
+    }
+    
+    .btn-secondary {
+      background: #e0e7ff;
+      color: var(--primary-color);
+    }
+    
+    .btn-secondary:hover {
+      background: #c7d2fe;
+    }
+    
+    .btn-success {
+      background: var(--success-color);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background: #047857;
+    }
+    
+    .btn-warning {
+      background: var(--warning-color);
+      color: white;
+    }
+    
+    .btn-warning:hover {
+      background: #b45309;
+    }
+    
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .locations-list {
+      margin-top: 20px;
+      flex-grow: 1;
+      overflow: auto;
+    }
+    
+    .location-item {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 10px;
+      background: #f8fafc;
+      transition: all 0.2s;
+    }
+    
+    .location-item:hover {
+      background: #f0f9ff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    
+    .location-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    
+    .location-name {
+      font-weight: 600;
+      margin: 0;
+      font-size: 15px;
+    }
+    
+    .location-meta {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+    
+    .location-actions {
+      display: flex;
+      gap: 6px;
+    }
+    
+    .location-actions button {
+      padding: 6px;
+      border-radius: 4px;
+      background: white;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .location-actions button:hover {
+      background: #f1f5f9;
+    }
+    
+    .priority-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .priority-A { 
+      background: rgba(5, 150, 105, 0.1);
+      color: var(--success-color);
+    }
+    
+    .priority-B { 
+      background: rgba(217, 119, 6, 0.1);
+      color: var(--warning-color);
+    }
+    
+    .priority-C { 
+      background: rgba(220, 38, 38, 0.1);
+      color: var(--danger-color);
+    }
+    
+    .footer {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border-color);
+      font-size: 12px;
+      color: var(--text-light);
+    }
+    
+    .map-controls {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .map-control-btn {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      transition: all 0.2s;
+    }
+    
+    .map-control-btn:hover {
+      background: #f8fafc;
+      transform: translateY(-2px);
+    }
+    
+    .locate-btn {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+    }
+    
+    .locate-btn:hover {
+      background: var(--primary-light);
+    }
+    
+    .satellite-active {
+      background: #e0e7ff;
+      color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+    
+    .map-legend {
+      position: absolute;
+      bottom: 20px;
+      left: 440px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      font-size: 13px;
+      backdrop-filter: blur(5px);
+      transition: all 0.3s ease;
+    }
+    
+    .map-legend.hidden {
+      opacity: 0;
+      transform: translateX(-10px);
+      pointer-events: none;
+    }
+    
+    .legend-title {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary-color);
+    }
+    
+    .legend-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    
+    .legend-color {
+      width: 16px;
+      height: 16px;
+      margin-right: 8px;
+      border-radius: 50%;
+    }
+    
+    .legend-priority-A { background: var(--success-color); }
+    .legend-priority-B { background: var(--warning-color); }
+    .legend-priority-C { background: var(--danger-color); }
+    
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 25px;
+      background-color: var(--primary-color);
+      color: #fff;
+      position: relative;
+      z-index: 1001;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .top-header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #f0f9ff;
+      margin: 0;
+    }
+    
+    .header-nav ul {
+      list-style: none;
+      display: flex;
+      margin: 0;
+      padding: 0;
+      gap: 15px;
+    }
+    
+    .header-nav a {
+      color: #f0f9ff;
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      transition: background 0.3s;
+    }
+    
+    .header-nav a:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .notification-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary-color);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    
+    .notification-toast.show {
+      opacity: 1;
+    }
+    
+    .stats-bar {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 15px;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+    
+    .stat-item {
+      text-align: center;
+      flex: 1;
+    }
+    
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+    
+    .stat-priority-A { color: var(--success-color); }
+    .stat-priority-B { color: var(--warning-color); }
+    .stat-priority-C { color: var(--danger-color); }
+    
+    /* Novos estilos para recursos aprimorados */
+    .filters-section {
+      margin-bottom: 20px;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+    
+    .filter-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    
+    .filter-group select {
+      flex: 1;
+    }
+    
+    .filter-group button {
+      white-space: nowrap;
+    }
+    
+    .street-view-container {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      width: 300px;
+      height: 200px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      background: white;
+      display: none;
+    }
+    
+    .street-view-container.active {
+      display: block;
+    }
+    
+    .street-view-header {
+      background: var(--primary-color);
+      color: white;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .street-view-header h3 {
+      margin: 0;
+      font-size: 14px;
+    }
+    
+    .street-view-close {
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    
+    .street-view-iframe {
+      width: 100%;
+      height: calc(100% - 40px);
+      border: none;
+    }
+    
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    
+    .modal.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    
+    .modal-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--primary-color);
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--text-light);
+    }
+    
+    .modal-body {
+      padding: 20px;
+    }
+    
+    .chart-container {
+      height: 300px;
+      margin-bottom: 20px;
+    }
+    
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 15px;
+    }
+    
+    .tab {
+      padding: 10px 15px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    
+    .tab.active {
+      border-bottom-color: var(--primary-color);
+      color: var(--primary-color);
+      font-weight: 500;
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    .visit-item {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    
+    .visit-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    
+    .visit-date {
+      font-weight: 600;
+      color: var(--primary-color);
+    }
+    
+    .visit-actions {
+      display: flex;
+      gap: 6px;
+    }
+    
+    .visit-actions button {
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: white;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    
+    .visit-details {
+      font-size: 14px;
+      color: var(--text-light);
+    }
+    
+    .timeline {
+      position: relative;
+      padding-left: 30px;
+      margin-top: 20px;
+    }
+    
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--border-color);
+    }
+    
+    .timeline-item {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -23px;
+      top: 5px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary-color);
+    }
+    
+    .timeline-date {
+      font-weight: 600;
+      color: var(--primary-color);
+      margin-bottom: 5px;
+    }
+    
+    .timeline-content {
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+    }
+    
+    @media (max-width: 992px) {
+      .app-container {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        width: 100%;
+        height: 40vh;
+        position: relative;
+      }
+      
+      .sidebar.collapsed {
+        width: 100%;
+        height: 50px;
+      }
+      
+      .toggle-btn {
+        top: auto;
+        bottom: 10px;
+        right: 15px;
+      }
+      
+      #map {
+        height: 60vh;
+      }
+      
+      .map-legend {
+        left: 20px;
+        bottom: calc(40vh + 20px);
+      }
+      
+      .street-view-container {
+        width: 250px;
+        height: 180px;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      .top-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px;
+      }
+      
+      .header-nav ul {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      
+      .header-nav a {
+        padding: 6px 10px;
+        font-size: 14px;
+      }
+      
+      .btn-group {
+        flex-direction: column;
+      }
+      
+      .stats-bar {
+        flex-wrap: wrap;
+      }
+      
+      .stat-item {
+        flex: 1 0 40%;
+      }
+      
+      .filter-group {
+        flex-direction: column;
+      }
+      
+      .street-view-container {
+        width: 200px;
+        height: 150px;
+        right: 10px;
+        top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <h1>SEAS - Serviço Especializado em Abordagem Social</h1>
+    <nav class="header-nav">
+      <ul>
+        <li>
+    <a href="{% url 'pagina_inicial' %}" class="btn btn-seas-secondary">
+            <i class="fas fa-home"></i> Início
+          </a>
+        </li>
+        <li>
+          <a href="#" id="reportsLink">
+            <i class="fas fa-chart-bar"></i> Relatórios
+          </a>
+        </li>
+        <li>
+          <a href="#" id="timelineLink">
+            <i class="fas fa-history"></i> Timeline
+          </a>
+        </li>
+        <li>
+          <a href="#" id="helpLink">
+            <i class="fas fa-question-circle"></i> Ajuda
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="app-container">
+    <div class="sidebar" id="sidebar">
+      <button class="toggle-btn" id="toggleSidebar">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      
+      <div class="sidebar-content">
+        <div class="sidebar-header">
+          <h1>Monitoramento Pop Rua de Sarandi</h1>
+          <p>Identifique e mapeie locais de concentração da população em situação de rua em Sarandi-PR para ações educativas e de assistência social.</p>
+        </div>
+        
+        <div class="stats-bar" id="statsBar">
+          <!-- Será preenchido via JavaScript -->
+        </div>
+        
+        <div class="filters-section">
+          <h3>Filtros</h3>
+          <div class="filter-group">
+            <select id="filterPriority">
+              <option value="all">Todas as prioridades</option>
+              <option value="A">Prioridade A</option>
+              <option value="B">Prioridade B</option>
+              <option value="C">Prioridade C</option>
+            </select>
+            <select id="filterCategory">
+              <option value="all">Todas as categorias</option>
+              <option value="Concentração">Concentração</option>
+              <option value="Risco / Pernoite">Risco / Pernoite</option>
+              <option value="Hub (CREAS/UBS)">Hub (CREAS/UBS)</option>
+              <option value="Parceria / ONG">Parceria / ONG</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <button class="btn btn-secondary" id="applyFilters">
+              <i class="fas fa-filter"></i> Aplicar
+            </button>
+            <button class="btn btn-secondary" id="resetFilters">
+              <i class="fas fa-redo"></i> Limpar
+            </button>
+          </div>
+        </div>
+        
+        <div class="help-section">
+          <h3>Dicas Educativas</h3>
+          <ul>
+            <li><strong>Prioridade A</strong>: Atenção imediata e recursos urgentes</li>
+            <li><strong>Prioridade B</strong>: Acompanhamento regular e suporte contínuo</li>
+            <li><strong>Prioridade C</strong>: Observação periódica e apoio eventual</li>
+          </ul>
+        </div>
+        
+        <div class="form-section">
+          <h2>Adicionar Novo Ponto</h2>
+          <form id="pointForm">
+            <div class="form-group">
+              <label for="name">Nome / Local</label>
+              <input id="name" placeholder="Ex.: Praça Central / Ponto de pernoite" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="category">Categoria</label>
+              <select id="category">
+                <option value="Concentração">Concentração</option>
+                <option value="Risco / Pernoite">Risco / Pernoite</option>
+                <option value="Hub (CREAS/UBS)">Hub (CREAS/UBS)</option>
+                <option value="Parceria / ONG">Parceria / ONG</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="priority">Prioridade Educativa</label>
+              <select id="priority">
+                <option value="A">A — Alta atenção</option>
+                <option value="B">B — Média atenção</option>
+                <option value="C">C — Baixa atenção</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="notes">Observações / Orientações</label>
+              <textarea id="notes" rows="3" placeholder="Ex.: Permanência noturna, horários de distribuição de marmitas, contatos úteis"></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="lat">Latitude</label>
+              <input id="lat" type="number" step="any" placeholder="Clique no mapa ou cole latitude" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="lng">Longitude</label>
+              <input id="lng" type="number" step="any" placeholder="Clique no mapa ou cole longitude" required>
+            </div>
+            
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary" id="saveBtn">
+                <i class="fas fa-save"></i> Salvar
+              </button>
+              <button type="button" class="btn btn-secondary" id="clearBtn">
+                <i class="fas fa-eraser"></i> Limpar
+              </button>
+            </div>
+          </form>
+        </div>
+        
+        <div class="locations-list" id="locationsList">
+          <h2>Pontos Cadastrados</h2>
+          <!-- Será preenchido via JavaScript -->
+        </div>
+        
+        <div class="btn-group">
+          <button class="btn btn-success" id="exportBtn">
+            <i class="fas fa-file-export"></i> Exportar
+          </button>
+          <button class="btn btn-warning" id="importBtn">
+            <i class="fas fa-file-import"></i> Importar
+          </button>
+          <input type="file" id="importFile" style="display:none;" accept=".json">
+        </div>
+        
+        <div class="footer">
+          <p>Dados salvos localmente no navegador. Exporte para backup ou compartilhe para integração educativa.</p>
+        </div>
+      </div>
+    </div>
+    
+    <div id="map"></div>
+    
+    <!-- Street View Container -->
+    <div class="street-view-container" id="streetViewContainer">
+      <div class="street-view-header">
+        <h3>Google Street View</h3>
+        <button class="street-view-close" id="streetViewClose">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <iframe class="street-view-iframe" id="streetViewIframe" frameborder="0"></iframe>
+    </div>
+    
+    <div class="map-legend" id="mapLegend">
+      <h3 class="legend-title">Legenda</h3>
+      <div class="legend-item">
+        <div class="legend-color legend-priority-A"></div>
+        <span>Prioridade A (Alta)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-priority-B"></div>
+        <span>Prioridade B (Média)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-priority-C"></div>
+        <span>Prioridade C (Baixa)</span>
+      </div>
+    </div>
+    
+    <div class="map-controls">
+      <div class="map-control-btn locate-btn" id="locateBtn" title="Minha localização">
+        <i class="fas fa-location-arrow"></i>
+      </div>
+      <div class="map-control-btn" id="satelliteBtn" title="Visualização de satélite">
+        <i class="fas fa-globe-americas"></i>
+      </div>
+      <div class="map-control-btn" id="legendBtn" title="Alternar legenda">
+        <i class="fas fa-layer-group"></i>
+      </div>
+      <div class="map-control-btn" id="searchBtn" title="Buscar localização">
+        <i class="fas fa-search"></i>
+      </div>
+      <div class="map-control-btn" id="streetViewBtn" title="Google Street View">
+        <i class="fas fa-street-view"></i>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Modal para Relatórios -->
+  <div class="modal" id="reportsModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Relatórios e Estatísticas</h2>
+        <button class="modal-close" id="reportsModalClose">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">
+          <div class="tab active" data-tab="summary">Resumo</div>
+          <div class="tab" data-tab="charts">Gráficos</div>
+          <div class="tab" data-tab="visits">Visitas</div>
+        </div>
+        
+        <div class="tab-content active" id="summaryTab">
+          <div class="stats-bar" id="modalStatsBar"></div>
+          <div id="summaryContent"></div>
+        </div>
+        
+        <div class="tab-content" id="chartsTab">
+          <div class="chart-container">
+            <canvas id="priorityChart"></canvas>
+          </div>
+          <div class="chart-container">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+        
+        <div class="tab-content" id="visitsTab">
+          <button class="btn btn-primary" id="addVisitBtn">
+            <i class="fas fa-plus"></i> Adicionar Visita
+          </button>
+          <div id="visitsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Modal para Timeline -->
+  <div class="modal" id="timelineModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Timeline de Atividades</h2>
+        <button class="modal-close" id="timelineModalClose">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="timeline" id="activityTimeline"></div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="notification-toast" id="notificationToast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script>
+    // Constantes e configurações
+    const STORAGE_KEY = 'sarandi_pop_rua_educativo_v5';
+    const VISITS_STORAGE_KEY = 'sarandi_pop_rua_visits_v1';
+    const ACTIVITIES_STORAGE_KEY = 'sarandi_pop_rua_activities_v1';
+    const MAP_CENTER = [-23.4436, -51.8739]; // Sarandi-PR
+    const MAP_ZOOM = 13;
+    
+    // Elementos DOM
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('toggleSidebar');
+    const mapElement = document.getElementById('map');
+    const pointForm = document.getElementById('pointForm');
+    const saveBtn = document.getElementById('saveBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const importFile = document.getElementById('importFile');
+    const locationsList = document.getElementById('locationsList');
+    const statsBar = document.getElementById('statsBar');
+    const locateBtn = document.getElementById('locateBtn');
+    const satelliteBtn = document.getElementById('satelliteBtn');
+    const legendBtn = document.getElementById('legendBtn');
+    const searchBtn = document.getElementById('searchBtn');
+    const streetViewBtn = document.getElementById('streetViewBtn');
+    const streetViewContainer = document.getElementById('streetViewContainer');
+    const streetViewIframe = document.getElementById('streetViewIframe');
+    const streetViewClose = document.getElementById('streetViewClose');
+    const mapLegend = document.getElementById('mapLegend');
+    const notificationToast = document.getElementById('notificationToast');
+    const toastMessage = document.getElementById('toastMessage');
+    const filterPriority = document.getElementById('filterPriority');
+    const filterCategory = document.getElementById('filterCategory');
+    const applyFilters = document.getElementById('applyFilters');
+    const resetFilters = document.getElementById('resetFilters');
+    const reportsLink = document.getElementById('reportsLink');
+    const timelineLink = document.getElementById('timelineLink');
+    const reportsModal = document.getElementById('reportsModal');
+    const timelineModal = document.getElementById('timelineModal');
+    const reportsModalClose = document.getElementById('reportsModalClose');
+    const timelineModalClose = document.getElementById('timelineModalClose');
+    const modalStatsBar = document.getElementById('modalStatsBar');
+    const summaryContent = document.getElementById('summaryContent');
+    const priorityChart = document.getElementById('priorityChart');
+    const categoryChart = document.getElementById('categoryChart');
+    const visitsList = document.getElementById('visitsList');
+    const addVisitBtn = document.getElementById('addVisitBtn');
+    const activityTimeline = document.getElementById('activityTimeline');
+    const tabs = document.querySelectorAll('.tab');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    // Estado da aplicação
+    let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let visits = JSON.parse(localStorage.getItem(VISITS_STORAGE_KEY) || '[]');
+    let activities = JSON.parse(localStorage.getItem(ACTIVITIES_STORAGE_KEY) || '[]');
+    let editingId = null;
+    let currentLayer = 'osm';
+    let userLocationMarker = null;
+    let map, markersLayer, osmLayer, satelliteLayer;
+    let currentFilters = {
+      priority: 'all',
+      category: 'all'
+    };
+    
+    // Inicialização do mapa
+    function initMap() {
+      map = L.map('map').setView(MAP_CENTER, MAP_ZOOM);
+      
+      // Camadas base
+      osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap'
+      });
+      
+      satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: '© Esri, Maxar, Earthstar Geographics'
+      });
+      
+      // Adiciona a camada padrão
+      osmLayer.addTo(map);
+      
+      // Configuração do cluster de marcadores
+      markersLayer = L.markerClusterGroup({
+        iconCreateFunction: function(cluster) {
+          const childCount = cluster.getChildCount();
+          const priorities = { A: 0, B: 0, C: 0 };
+          
+          // Contar prioridades no cluster
+          cluster.getAllChildMarkers().forEach(marker => {
+            const priority = marker.options.priority;
+            if (priorities.hasOwnProperty(priority)) {
+              priorities[priority]++;
+            }
+          });
+          
+          // Determinar a cor com base na maior prioridade
+          let color = '#cccccc';
+          if (priorities.A > 0) color = '#059669';
+          else if (priorities.B > 0) color = '#d97706';
+          else if (priorities.C > 0) color = '#dc2626';
+          
+          return L.divIcon({
+            html: `<div style="background-color:${color}; color:white; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; font-weight:bold;">${childCount}</div>`,
+            className: 'marker-cluster-custom',
+            iconSize: L.point(40, 40)
+          });
+        }
+      }).addTo(map);
+      
+      // Evento de clique no mapa
+      map.on('click', handleMapClick);
+      
+      // Carrega os dados existentes
+      renderData();
+    }
+    
+    // Manipulador de clique no mapa
+    function handleMapClick(e) {
+      document.getElementById('lat').value = e.latlng.lat.toFixed(6);
+      document.getElementById('lng').value = e.latlng.lng.toFixed(6);
+      
+      // Mostrar popup com as coordenadas
+      L.popup()
+        .setLatLng(e.latlng)
+        .setContent(`Coordenadas selecionadas: ${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`)
+        .openOn(map);
+    }
+    
+    // Renderiza os dados no mapa e na lista
+    function renderData() {
+      // Limpa os marcadores existentes
+      markersLayer.clearLayers();
+      
+      // Atualiza estatísticas
+      updateStats();
+      
+      // Limpa a lista
+      locationsList.innerHTML = '<h2>Pontos Cadastrados</h2>';
+      
+      // Aplica filtros
+      let filteredData = data;
+      if (currentFilters.priority !== 'all') {
+        filteredData = filteredData.filter(item => item.priority === currentFilters.priority);
+      }
+      if (currentFilters.category !== 'all') {
+        filteredData = filteredData.filter(item => item.category === currentFilters.category);
+      }
+      
+      if (filteredData.length === 0) {
+        locationsList.innerHTML += '<p>Nenhum ponto encontrado com os filtros atuais.</p>';
+        return;
+      }
+      
+      // Processa cada item de dados
+      filteredData.forEach(item => {
+        // Adiciona à lista
+        const listItem = document.createElement('div');
+        listItem.className = 'location-item';
+        listItem.innerHTML = `
+          <div class="location-header">
+            <h3 class="location-name">${item.name}</h3>
+            <span class="priority-badge priority-${item.priority}">P${item.priority}</span>
+          </div>
+          <div class="location-meta">
+            <div>${item.category}</div>
+            <div>${item.lat.toFixed(5)}, ${item.lng.toFixed(5)}</div>
+            ${item.notes ? `<div>${item.notes}</div>` : ''}
+          </div>
+          <div class="location-actions">
+            <button onclick="viewPoint('${item.id}')" title="Visualizar"><i class="fas fa-eye"></i></button>
+            <button onclick="editPoint('${item.id}')" title="Editar"><i class="fas fa-edit"></i></button>
+            <button onclick="showStreetView('${item.id}')" title="Street View"><i class="fas fa-street-view"></i></button>
+            <button onclick="deletePoint('${item.id}')" title="Excluir"><i class="fas fa-trash"></i></button>
+          </div>
+        `;
+        locationsList.appendChild(listItem);
+        
+        // Adiciona marcador ao mapa
+        addMarkerToMap(item);
+      });
+    }
+    
+    // Adiciona marcador ao mapa
+    function addMarkerToMap(item) {
+      let markerColor;
+      switch(item.priority) {
+        case 'A': markerColor = '#059669'; break;
+        case 'B': markerColor = '#d97706'; break;
+        case 'C': markerColor = '#dc2626'; break;
+        default: markerColor = '#2563eb';
+      }
+      
+      const markerIcon = L.divIcon({
+        html: `<div style="background-color:${markerColor}; width:14px; height:14px; border-radius:50%; border:2px solid white; box-shadow:0 0 0 2px ${markerColor};"></div>`,
+        className: 'custom-marker',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+      });
+      
+      const marker = L.marker([item.lat, item.lng], {
+        icon: markerIcon,
+        priority: item.priority
+      });
+      
+      marker.bindPopup(`
+        <div class="popup-content">
+          <b>${item.name}</b><br>
+          <small>${item.category}</small><br>
+          ${item.notes ? `<p>${item.notes}</p>` : ''}
+          <span class="priority-${item.priority}">Prioridade ${item.priority}</span>
+          <div style="margin-top: 8px;">
+            <button onclick="showStreetView('${item.id}')" style="padding: 4px 8px; background: #2563eb; color: white; border: none; border-radius: 4px; cursor: pointer;">
+              <i class="fas fa-street-view"></i> Street View
+            </button>
+          </div>
+        </div>
+      `);
+      
+      markersLayer.addLayer(marker);
+    }
+    
+    // Atualiza as estatísticas
+    function updateStats() {
+      const total = data.length;
+      const countA = data.filter(item => item.priority === 'A').length;
+      const countB = data.filter(item => item.priority === 'B').length;
+      const countC = data.filter(item => item.priority === 'C').length;
+      
+      statsBar.innerHTML = `
+        <div class="stat-item">
+          <div class="stat-value">${total}</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value stat-priority-A">${countA}</div>
+          <div class="stat-label">Prioridade A</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value stat-priority-B">${countB}</div>
+          <div class="stat-label">Prioridade B</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value stat-priority-C">${countC}</div>
+          <div class="stat-label">Prioridade C</div>
+        </div>
+      `;
+    }
+    
+    // Salva os dados no localStorage
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+    
+    // Limpa o formulário
+    function clearForm() {
+      editingId = null;
+      pointForm.reset();
+      saveBtn.innerHTML = '<i class="fas fa-save"></i> Salvar';
+      saveBtn.querySelector('i').className = 'fas fa-save';
+    }
+    
+    // Visualiza um ponto no mapa
+    function viewPoint(id) {
+      const item = data.find(d => d.id === id);
+      if (!item) return;
+      
+      map.setView([item.lat, item.lng], 16);
+      
+      // Abre o popup do marcador
+      markersLayer.eachLayer(layer => {
+        if (layer.getLatLng().lat === item.lat && layer.getLatLng().lng === item.lng) {
+          layer.openPopup();
+        }
+      });
+    }
+    
+    // Edita um ponto
+    function editPoint(id) {
+      const item = data.find(d => d.id === id);
+      if (!item) return;
+      
+      editingId = id;
+      document.getElementById('name').value = item.name;
+      document.getElementById('category').value = item.category;
+      document.getElementById('priority').value = item.priority;
+      document.getElementById('notes').value = item.notes || '';
+      document.getElementById('lat').value = item.lat;
+      document.getElementById('lng').value = item.lng;
+      
+      saveBtn.innerHTML = '<i class="fas fa-edit"></i> Atualizar';
+      
+      // Scroll para o formulário
+      document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    // Exclui um ponto
+    function deletePoint(id) {
+      if (!confirm('Tem certeza que deseja remover este ponto?')) return;
+      
+      data = data.filter(d => d.id !== id);
+      saveData();
+      renderData();
+      showNotification('Ponto removido com sucesso.');
+      
+      // Adiciona atividade ao histórico
+      addActivity('Ponto removido', `Ponto ID: ${id} foi removido do sistema`);
+    }
+    
+    // Mostra notificação
+    function showNotification(message) {
+      toastMessage.textContent = message;
+      notificationToast.classList.add('show');
+      
+      setTimeout(() => {
+        notificationToast.classList.remove('show');
+      }, 3000);
+    }
+    
+    // Exporta dados para JSON
+    function exportData() {
+      const exportData = {
+        points: data,
+        visits: visits,
+        activities: activities,
+        exportDate: new Date().toISOString(),
+        version: 'v5'
+      };
+      
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sarandi_pop_rua_data_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showNotification('Dados exportados com sucesso.');
+    }
+    
+    // Importa dados de JSON
+    function importData(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const importedData = JSON.parse(e.target.result);
+          
+          if (!importedData.points || !Array.isArray(importedData.points)) {
+            throw new Error('Formato inválido');
+          }
+          
+          if (confirm(`Deseja substituir os dados atuais (${data.length} registros) por ${importedData.points.length} registros importados?`)) {
+            data = importedData.points;
+            if (importedData.visits) visits = importedData.visits;
+            if (importedData.activities) activities = importedData.activities;
+            
+            saveData();
+            localStorage.setItem(VISITS_STORAGE_KEY, JSON.stringify(visits));
+            localStorage.setItem(ACTIVITIES_STORAGE_KEY, JSON.stringify(activities));
+            
+            renderData();
+            showNotification('Dados importados com sucesso.');
+            
+            // Adiciona atividade ao histórico
+            addActivity('Dados importados', `${importedData.points.length} pontos importados do arquivo`);
+          }
+        } catch (err) {
+          alert('Erro ao importar dados. Certifique-se de que o arquivo é um JSON válido.');
+          console.error(err);
+        }
+      };
+      reader.readAsText(file);
+    }
+    
+    // Alterna entre visualização de mapa e satélite
+    function toggleSatelliteView() {
+      if (currentLayer === 'osm') {
+        map.removeLayer(osmLayer);
+        satelliteLayer.addTo(map);
+        currentLayer = 'satellite';
+        satelliteBtn.classList.add('satellite-active');
+      } else {
+        map.removeLayer(satelliteLayer);
+        osmLayer.addTo(map);
+        currentLayer = 'osm';
+        satelliteBtn.classList.remove('satellite-active');
+      }
+    }
+    
+    // Localiza o usuário
+    function locateUser() {
+      if (!navigator.geolocation) {
+        alert('Geolocalização não é suportada pelo seu navegador');
+        return;
+      }
+      
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const latlng = [position.coords.latitude, position.coords.longitude];
+          
+          // Remove marcador anterior se existir
+          if (userLocationMarker) {
+            map.removeLayer(userLocationMarker);
+          }
+          
+          // Adiciona novo marcador
+          userLocationMarker = L.marker(latlng, {
+            icon: L.divIcon({
+              html: '<div style="background-color: #4285f4; width: 16px; height: 16px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 0 3px #4285f4;"></div>',
+              className: 'user-location-marker',
+              iconSize: [20, 20],
+              iconAnchor: [10, 10]
+            })
+          }).addTo(map);
+          
+          userLocationMarker.bindPopup('Sua localização atual').openPopup();
+          
+          // Centraliza mapa na localização do usuário
+          map.setView(latlng, 15);
+        },
+        (error) => {
+          alert('Não foi possível obter sua localização: ' + error.message);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 5000,
+          maximumAge: 0
+        }
+      );
+    }
+    
+    // Alterna visibilidade da legenda
+    function toggleLegend() {
+      mapLegend.classList.toggle('hidden');
+    }
+    
+    // Busca por localização
+    function searchLocation() {
+      const query = prompt('Digite um endereço ou local para buscar:');
+      if (!query) return;
+      
+      // Usa o Nominatim para geocodificação
+      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.length > 0) {
+            const result = data[0];
+            const latlng = [parseFloat(result.lat), parseFloat(result.lon)];
+            map.setView(latlng, 15);
+            
+            // Adiciona marcador no local encontrado
+            L.marker(latlng)
+              .addTo(map)
+              .bindPopup(`<b>${result.display_name}</b>`)
+              .openPopup();
+          } else {
+            alert('Local não encontrado. Tente uma busca diferente.');
+          }
+        })
+        .catch(error => {
+          console.error('Erro na busca:', error);
+          alert('Erro ao buscar localização. Verifique sua conexão e tente novamente.');
+        });
+    }
+    
+    // Mostra Google Street View para um ponto
+    function showStreetView(id) {
+      const item = data.find(d => d.id === id);
+      if (!item) return;
+      
+      const { lat, lng } = item;
+      const streetViewUrl = `https://www.google.com/maps/embed/v1/streetview?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&location=${lat},${lng}&heading=210&pitch=10&fov=90`;
+      
+      streetViewIframe.src = streetViewUrl;
+      streetViewContainer.classList.add('active');
+    }
+    
+    // Aplica filtros
+    function applyDataFilters() {
+      currentFilters.priority = filterPriority.value;
+      currentFilters.category = filterCategory.value;
+      renderData();
+    }
+    
+    // Reseta filtros
+    function resetDataFilters() {
+      filterPriority.value = 'all';
+      filterCategory.value = 'all';
+      currentFilters.priority = 'all';
+      currentFilters.category = 'all';
+      renderData();
+    }
+    
+    // Abre modal de relatórios
+    function openReportsModal() {
+      updateModalStats();
+      renderCharts();
+      renderVisitsList();
+      reportsModal.classList.add('active');
+    }
+    
+    // Fecha modal de relatórios
+    function closeReportsModal() {
+      reportsModal.classList.remove('active');
+    }
+    
+    // Atualiza estatísticas no modal
+    function updateModalStats() {
+      const total = data.length;
+      const countA = data.filter(item => item.priority === 'A').length;
+      const countB = data.filter(item => item.priority === 'B').length;
+      const countC = data.filter(item => item.priority === 'C').length;
+      
+      modalStatsBar.innerHTML = `
+        <div class="stat-item">
+          <div class="stat-value">${total}</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value stat-priority-A">${countA}</div>
+          <div class="stat-label">Prioridade A</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value stat-priority-B">${countB}</div>
+          <div class="stat-label">Prioridade B</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value stat-priority-C">${countC}</div>
+          <div class="stat-label">Prioridade C</div>
+        </div>
+      `;
+      
+      // Resumo textual
+      const categories = {};
+      data.forEach(item => {
+        categories[item.category] = (categories[item.category] || 0) + 1;
+      });
+      
+      let categorySummary = '';
+      for (const [category, count] of Object.entries(categories)) {
+        categorySummary += `<p><strong>${category}</strong>: ${count} ponto(s)</p>`;
+      }
+      
+      summaryContent.innerHTML = `
+        <h3>Resumo por Categoria</h3>
+        ${categorySummary}
+        <h3>Distribuição por Prioridade</h3>
+        <p><strong>Alta (A)</strong>: ${countA} ponto(s) - ${total > 0 ? Math.round((countA/total)*100) : 0}%</p>
+        <p><strong>Média (B)</strong>: ${countB} ponto(s) - ${total > 0 ? Math.round((countB/total)*100) : 0}%</p>
+        <p><strong>Baixa (C)</strong>: ${countC} ponto(s) - ${total > 0 ? Math.round((countC/total)*100) : 0}%</p>
+      `;
+    }
+    
+    // Renderiza gráficos
+    function renderCharts() {
+      // Gráfico de prioridades
+      const priorityCounts = {
+        A: data.filter(item => item.priority === 'A').length,
+        B: data.filter(item => item.priority === 'B').length,
+        C: data.filter(item => item.priority === 'C').length
+      };
+      
+      const priorityCtx = priorityChart.getContext('2d');
+      new Chart(priorityCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Prioridade A', 'Prioridade B', 'Prioridade C'],
+          datasets: [{
+            data: [priorityCounts.A, priorityCounts.B, priorityCounts.C],
+            backgroundColor: ['#059669', '#d97706', '#dc2626']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: 'Distribuição por Prioridade'
+            }
+          }
+        }
+      });
+      
+      // Gráfico de categorias
+      const categories = {};
+      data.forEach(item => {
+        categories[item.category] = (categories[item.category] || 0) + 1;
+      });
+      
+      const categoryCtx = categoryChart.getContext('2d');
+      new Chart(categoryCtx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(categories),
+          datasets: [{
+            label: 'Quantidade',
+            data: Object.values(categories),
+            backgroundColor: '#2563eb'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: 'Distribuição por Categoria'
+            }
+          }
+        }
+      });
+    }
+    
+    // Renderiza lista de visitas
+    function renderVisitsList() {
+      visitsList.innerHTML = '';
+      
+      if (visits.length === 0) {
+        visitsList.innerHTML = '<p>Nenhuma visita registrada.</p>';
+        return;
+      }
+      
+      visits.forEach(visit => {
+        const visitItem = document.createElement('div');
+        visitItem.className = 'visit-item';
+        visitItem.innerHTML = `
+          <div class="visit-header">
+            <div class="visit-date">${new Date(visit.date).toLocaleDateString('pt-BR')}</div>
+            <div class="visit-actions">
+              <button onclick="editVisit('${visit.id}')">Editar</button>
+              <button onclick="deleteVisit('${visit.id}')">Excluir</button>
+            </div>
+          </div>
+          <div class="visit-details">
+            <p><strong>Local:</strong> ${visit.locationName}</p>
+            <p><strong>Observações:</strong> ${visit.notes}</p>
+            <p><strong>Status:</strong> ${visit.status}</p>
+          </div>
+        `;
+        visitsList.appendChild(visitItem);
+      });
+    }
+    
+    // Adiciona uma visita
+    function addVisit() {
+      const locationId = prompt('ID do local (deixe em branco para usar local atual):');
+      let location = null;
+      
+      if (locationId) {
+        location = data.find(d => d.id === locationId);
+      }
+      
+      if (!location) {
+        alert('Local não encontrado. Use a função de visualização no mapa primeiro.');
+        return;
+      }
+      
+      const notes = prompt('Observações da visita:');
+      const status = prompt('Status da visita (Concluída, Pendente, etc.):');
+      
+      if (!notes || !status) {
+        alert('Preencha todas as informações.');
+        return;
+      }
+      
+      const newVisit = {
+        id: Date.now().toString(36) + Math.random().toString(36).substr(2),
+        locationId: location.id,
+        locationName: location.name,
+        date: new Date().toISOString(),
+        notes,
+        status
+      };
+      
+      visits.push(newVisit);
+      localStorage.setItem(VISITS_STORAGE_KEY, JSON.stringify(visits));
+      renderVisitsList();
+      showNotification('Visita registrada com sucesso.');
+      
+      // Adiciona atividade ao histórico
+      addActivity('Visita registrada', `Visita ao local ${location.name} registrada`);
+    }
+    
+    // Adiciona uma atividade ao histórico
+    function addActivity(title, description) {
+      const newActivity = {
+        id: Date.now().toString(36) + Math.random().toString(36).substr(2),
+        date: new Date().toISOString(),
+        title,
+        description
+      };
+      
+      activities.unshift(newActivity);
+      // Mantém apenas as últimas 50 atividades
+      if (activities.length > 50) {
+        activities = activities.slice(0, 50);
+      }
+      
+      localStorage.setItem(ACTIVITIES_STORAGE_KEY, JSON.stringify(activities));
+    }
+    
+    // Renderiza timeline de atividades
+    function renderTimeline() {
+      activityTimeline.innerHTML = '';
+      
+      if (activities.length === 0) {
+        activityTimeline.innerHTML = '<p>Nenhuma atividade registrada.</p>';
+        return;
+      }
+      
+      activities.forEach(activity => {
+        const timelineItem = document.createElement('div');
+        timelineItem.className = 'timeline-item';
+        timelineItem.innerHTML = `
+          <div class="timeline-date">${new Date(activity.date).toLocaleString('pt-BR')}</div>
+          <div class="timeline-content">
+            <h4>${activity.title}</h4>
+            <p>${activity.description}</p>
+          </div>
+        `;
+        activityTimeline.appendChild(timelineItem);
+      });
+    }
+    
+    // Abre modal de timeline
+    function openTimelineModal() {
+      renderTimeline();
+      timelineModal.classList.add('active');
+    }
+    
+    // Fecha modal de timeline
+    function closeTimelineModal() {
+      timelineModal.classList.remove('active');
+    }
+    
+    // Inicializa a aplicação
+    function initApp() {
+      initMap();
+      setupEventListeners();
+    }
+    
+    // Configura os event listeners
+    function setupEventListeners() {
+      // Toggle sidebar
+      toggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+        toggleBtn.innerHTML = sidebar.classList.contains('collapsed') ? 
+          '<i class="fas fa-chevron-right"></i>' : '<i class="fas fa-chevron-left"></i>';
+      });
+      
+      // Salvar ponto
+      saveBtn.addEventListener('click', () => {
+        if (!pointForm.checkValidity()) {
+          alert('Preencha corretamente todos os campos obrigatórios.');
+          return;
+        }
+        
+        const name = document.getElementById('name').value.trim();
+        const category = document.getElementById('category').value;
+        const priority = document.getElementById('priority').value;
+        const notes = document.getElementById('notes').value.trim();
+        const lat = parseFloat(document.getElementById('lat').value);
+        const lng = parseFloat(document.getElementById('lng').value);
+        
+        if (!name || isNaN(lat) || isNaN(lng)) {
+          alert('Preencha corretamente todos os campos.');
+          return;
+        }
+        
+        if (editingId) {
+          const idx = data.findIndex(d => d.id === editingId);
+          if (idx !== -1) {
+            data[idx] = { 
+              ...data[idx], 
+              name, 
+              category, 
+              priority, 
+              notes, 
+              lat, 
+              lng,
+              updatedAt: new Date().toISOString()
+            };
+            showNotification('Ponto atualizado com sucesso.');
+            
+            // Adiciona atividade ao histórico
+            addActivity('Ponto atualizado', `Ponto ${name} foi atualizado`);
+          }
+        } else {
+          const newPoint = {
+            id: Date.now().toString(36) + Math.random().toString(36).substr(2),
+            name,
+            category,
+            priority,
+            notes,
+            lat,
+            lng,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          };
+          
+          data.push(newPoint);
+          showNotification('Ponto adicionado com sucesso.');
+          
+          // Adiciona atividade ao histórico
+          addActivity('Ponto adicionado', `Novo ponto ${name} foi adicionado`);
+        }
+        
+        saveData();
+        renderData();
+        clearForm();
+      });
+      
+      // Limpar formulário
+      clearBtn.addEventListener('click', clearForm);
+      
+      // Exportar dados
+      exportBtn.addEventListener('click', exportData);
+      
+      // Importar dados
+      importBtn.addEventListener('click', () => importFile.click());
+      importFile.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+          importData(e.target.files[0]);
+        }
+      });
+      
+      // Controles do mapa
+      locateBtn.addEventListener('click', locateUser);
+      satelliteBtn.addEventListener('click', toggleSatelliteView);
+      legendBtn.addEventListener('click', toggleLegend);
+      searchBtn.addEventListener('click', searchLocation);
+      streetViewBtn.addEventListener('click', () => {
+        // Mostra Street View para o centro do mapa atual
+        const center = map.getCenter();
+        const streetViewUrl = `https://www.google.com/maps/embed/v1/streetview?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&location=${center.lat},${center.lng}&heading=210&pitch=10&fov=90`;
+        
+        streetViewIframe.src = streetViewUrl;
+        streetViewContainer.classList.add('active');
+      });
+      
+      // Fechar Street View
+      streetViewClose.addEventListener('click', () => {
+        streetViewContainer.classList.remove('active');
+      });
+      
+      // Filtros
+      applyFilters.addEventListener('click', applyDataFilters);
+      resetFilters.addEventListener('click', resetDataFilters);
+      
+      // Modais
+      reportsLink.addEventListener('click', openReportsModal);
+      timelineLink.addEventListener('click', openTimelineModal);
+      reportsModalClose.addEventListener('click', closeReportsModal);
+      timelineModalClose.addEventListener('click', closeTimelineModal);
+      
+      // Tabs
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const tabId = tab.getAttribute('data-tab');
+          
+          // Remove classe active de todas as tabs
+          tabs.forEach(t => t.classList.remove('active'));
+          tabContents.forEach(tc => tc.classList.remove('active'));
+          
+          // Adiciona classe active à tab clicada
+          tab.classList.add('active');
+          document.getElementById(`${tabId}Tab`).classList.add('active');
+        });
+      });
+      
+      // Adicionar visita
+      addVisitBtn.addEventListener('click', addVisit);
+      
+      // Fechar modais ao clicar fora
+      window.addEventListener('click', (e) => {
+        if (e.target === reportsModal) {
+          closeReportsModal();
+        }
+        if (e.target === timelineModal) {
+          closeTimelineModal();
+        }
+      });
+    }
+    
+    // Inicia a aplicação quando o DOM estiver carregado
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

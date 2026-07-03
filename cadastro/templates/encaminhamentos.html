@@ -1,0 +1,833 @@
+{% extends "base.html" %}
+
+{% block title %}Lista de Encaminhamentos - SEAS{% endblock %}
+
+{% block content %}
+<style>
+    /* ===== ROOT VARIABLES ===== */
+    :root {
+        --seas-primary: #0d6efd;
+        --seas-primary-dark: #0a58ca;
+        --seas-primary-light: #e8f0fe;
+        --seas-secondary: #6c757d;
+        --seas-success: #28a745;
+        --seas-info: #17a2b8;
+        --seas-warning: #ffc107;
+        --seas-danger: #dc3545;
+        --seas-dark: #212529;
+        --seas-light: #f8f9fa;
+        --seas-white: #ffffff;
+        --seas-border: #dee2e6;
+        --seas-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        --seas-shadow-hover: 0 12px 45px rgba(0,0,0,0.12);
+        --seas-radius: 16px;
+        --seas-radius-sm: 10px;
+        --seas-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ===== BASE ===== */
+    .container {
+        max-width: 1400px;
+        padding: 1rem 1.5rem;
+    }
+
+    /* ===== HEADER ===== */
+    .page-header {
+        background: var(--seas-white);
+        border-radius: var(--seas-radius);
+        padding: 1.5rem 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--seas-shadow);
+        border: 1px solid rgba(13, 110, 253, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .page-header .header-left h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--seas-dark);
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .page-header .header-left h2 i {
+        color: var(--seas-primary);
+    }
+
+    .page-header .header-left p {
+        color: var(--seas-secondary);
+        margin-bottom: 0;
+        font-size: 0.9rem;
+    }
+
+    .page-header .header-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+        border-radius: var(--seas-radius-sm);
+        font-weight: 500;
+        padding: 0.6rem 1.25rem;
+        transition: var(--seas-transition);
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--seas-primary), var(--seas-primary-dark));
+        color: white;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(13, 110, 253, 0.35);
+        color: white;
+        background: linear-gradient(135deg, var(--seas-primary-dark), #0950a0);
+    }
+
+    .btn-outline-info {
+        border: 1.5px solid var(--seas-info);
+        color: var(--seas-info);
+        background: transparent;
+    }
+
+    .btn-outline-info:hover {
+        background: var(--seas-info);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-outline-secondary {
+        border: 1.5px solid var(--seas-border);
+        color: var(--seas-secondary);
+        background: transparent;
+    }
+
+    .btn-outline-secondary:hover {
+        background: var(--seas-light);
+        color: var(--seas-dark);
+        transform: translateY(-2px);
+    }
+
+    /* ===== FILTER CARD ===== */
+    .filter-card {
+        background: var(--seas-white);
+        border-radius: var(--seas-radius);
+        box-shadow: var(--seas-shadow);
+        border: 1px solid rgba(0,0,0,0.04);
+        margin-bottom: 2rem;
+        overflow: hidden;
+        transition: var(--seas-transition);
+    }
+
+    .filter-card:hover {
+        box-shadow: var(--seas-shadow-hover);
+    }
+
+    .filter-card .card-body {
+        padding: 1.5rem 2rem;
+    }
+
+    .filter-card .form-label {
+        font-weight: 500;
+        font-size: 0.85rem;
+        color: var(--seas-dark);
+        margin-bottom: 0.35rem;
+    }
+
+    .filter-card .form-control,
+    .filter-card .form-select {
+        border-radius: var(--seas-radius-sm);
+        padding: 0.6rem 1rem;
+        border: 1.5px solid var(--seas-border);
+        transition: var(--seas-transition);
+        font-size: 0.9rem;
+    }
+
+    .filter-card .form-control:focus,
+    .filter-card .form-select:focus {
+        border-color: var(--seas-primary);
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.10);
+    }
+
+    .filter-card .btn {
+        height: 42px;
+    }
+
+    /* ===== SUMMARY CARDS ===== */
+    .summary-card {
+        border: none;
+        border-radius: var(--seas-radius-sm);
+        box-shadow: var(--seas-shadow);
+        transition: var(--seas-transition);
+        overflow: hidden;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--seas-shadow-hover);
+    }
+
+    .summary-card .card-body {
+        padding: 1.25rem 1.5rem;
+    }
+
+    .summary-card .card-title {
+        font-size: 0.85rem;
+        font-weight: 500;
+        opacity: 0.9;
+        margin-bottom: 0.25rem;
+    }
+
+    .summary-card .display-6 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0;
+        line-height: 1.2;
+    }
+
+    .summary-card.bg-primary {
+        background: linear-gradient(135deg, var(--seas-primary), var(--seas-primary-dark));
+    }
+
+    .summary-card.bg-warning {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .summary-card.bg-success {
+        background: linear-gradient(135deg, var(--seas-success), #1e7e34);
+    }
+
+    .summary-card.text-white .card-title,
+    .summary-card.text-white .display-6 {
+        color: white;
+    }
+
+    /* ===== TABLE CARD ===== */
+    .table-card {
+        background: var(--seas-white);
+        border-radius: var(--seas-radius);
+        box-shadow: var(--seas-shadow);
+        border: 1px solid rgba(0,0,0,0.04);
+        overflow: hidden;
+        transition: var(--seas-transition);
+    }
+
+    .table-card:hover {
+        box-shadow: var(--seas-shadow-hover);
+    }
+
+    .table-card .table {
+        margin-bottom: 0;
+    }
+
+    .table-card .table thead th {
+        background: var(--seas-light);
+        color: var(--seas-dark);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 0.9rem 1rem;
+        border-bottom: 2px solid var(--seas-border);
+        white-space: nowrap;
+    }
+
+    .table-card .table tbody td {
+        padding: 0.9rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--seas-border);
+        font-size: 0.9rem;
+    }
+
+    .table-card .table tbody tr {
+        transition: var(--seas-transition);
+    }
+
+    .table-card .table tbody tr:hover {
+        background: var(--seas-primary-light);
+        cursor: pointer;
+    }
+
+    .table-card .table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* ===== BADGES ===== */
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.7rem;
+        border-radius: 50px;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+    }
+
+    .badge.bg-info {
+        background: var(--seas-info);
+        color: white;
+    }
+
+    .badge.bg-warning {
+        background: var(--seas-warning);
+        color: var(--seas-dark);
+    }
+
+    .badge.bg-primary {
+        background: var(--seas-primary);
+        color: white;
+    }
+
+    .badge.bg-success {
+        background: var(--seas-success);
+        color: white;
+    }
+
+    .badge.bg-danger {
+        background: var(--seas-danger);
+        color: white;
+    }
+
+    .badge.bg-secondary {
+        background: var(--seas-secondary);
+        color: white;
+    }
+
+    /* ===== ACTION BUTTONS ===== */
+    .btn-group .btn {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.8rem;
+        border-radius: 6px;
+        border: 1.5px solid transparent;
+        transition: var(--seas-transition);
+    }
+
+    .btn-group .btn-outline-primary {
+        border-color: var(--seas-primary);
+        color: var(--seas-primary);
+    }
+
+    .btn-group .btn-outline-primary:hover {
+        background: var(--seas-primary);
+        color: white;
+    }
+
+    .btn-group .btn-outline-warning {
+        border-color: var(--seas-warning);
+        color: var(--seas-warning);
+    }
+
+    .btn-group .btn-outline-warning:hover {
+        background: var(--seas-warning);
+        color: var(--seas-dark);
+    }
+
+    .btn-group .btn-outline-danger {
+        border-color: var(--seas-danger);
+        color: var(--seas-danger);
+    }
+
+    .btn-group .btn-outline-danger:hover {
+        background: var(--seas-danger);
+        color: white;
+    }
+
+    /* ===== PAGINATION ===== */
+    .pagination .page-link {
+        border: none;
+        color: var(--seas-dark);
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        margin: 0 2px;
+        font-size: 0.85rem;
+        transition: var(--seas-transition);
+    }
+
+    .pagination .page-link:hover {
+        background: var(--seas-primary-light);
+        color: var(--seas-primary);
+    }
+
+    .pagination .page-item.active .page-link {
+        background: var(--seas-primary);
+        color: white;
+    }
+
+    .pagination .page-item.disabled .page-link {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+        padding: 3rem 2rem;
+        text-align: center;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: var(--seas-border);
+        margin-bottom: 1rem;
+    }
+
+    .empty-state h5 {
+        color: var(--seas-dark);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: var(--seas-secondary);
+        margin-bottom: 1.5rem;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 992px) {
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+            text-align: center;
+            padding: 1.25rem;
+        }
+
+        .page-header .header-actions {
+            justify-content: center;
+        }
+
+        .filter-card .card-body {
+            padding: 1.25rem;
+        }
+
+        .summary-card .display-6 {
+            font-size: 1.5rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            padding: 0.75rem;
+        }
+
+        .page-header .header-left h2 {
+            font-size: 1.25rem;
+            justify-content: center;
+        }
+
+        .page-header .header-left p {
+            font-size: 0.8rem;
+        }
+
+        .page-header .header-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .table-card .table thead th {
+            font-size: 0.7rem;
+            padding: 0.6rem 0.5rem;
+        }
+
+        .table-card .table tbody td {
+            font-size: 0.8rem;
+            padding: 0.6rem 0.5rem;
+        }
+
+        .btn-group .btn {
+            padding: 0.2rem 0.4rem;
+            font-size: 0.7rem;
+        }
+
+        .summary-card .card-body {
+            padding: 0.75rem 1rem;
+        }
+
+        .summary-card .display-6 {
+            font-size: 1.25rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .filter-card .row.g-3 {
+            --bs-gutter-y: 0.75rem;
+        }
+
+        .filter-card .d-flex.align-items-end {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-card .d-flex.align-items-end .btn {
+            width: 100%;
+        }
+
+        .table-card .table {
+            font-size: 0.75rem;
+        }
+
+        .table-card .table thead th,
+        .table-card .table tbody td {
+            padding: 0.4rem 0.3rem;
+        }
+
+        .badge {
+            font-size: 0.65rem;
+            padding: 0.2rem 0.5rem;
+        }
+
+        .pagination .page-link {
+            padding: 0.3rem 0.6rem;
+            font-size: 0.75rem;
+        }
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .page-header,
+    .filter-card,
+    .summary-card,
+    .table-card {
+        animation: fadeSlideUp 0.5s ease-out;
+    }
+
+    .summary-card:nth-child(2) { animation-delay: 0.05s; }
+    .summary-card:nth-child(3) { animation-delay: 0.1s; }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+        background: var(--seas-light);
+        border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: var(--seas-primary);
+        border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--seas-primary-dark);
+    }
+</style>
+
+<div class="container">
+    <!-- ===== HEADER ===== -->
+    <div class="page-header">
+        <div class="header-left">
+            <h2>
+                <i class="bi bi-journal-bookmark-fill"></i>
+                Encaminhamentos
+            </h2>
+            <p>
+                <i class="bi bi-grid-3x3-gap-fill me-1"></i>
+                Gerenciamento de encaminhamentos para rede socioassistencial
+            </p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'novo_encaminhamento' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Novo Encaminhamento
+            </a>
+            <a href="{% url 'relatorio_encaminhamentos' %}" class="btn btn-outline-info">
+                <i class="bi bi-bar-chart"></i> Relatório
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== FILTERS ===== -->
+    <div class="filter-card">
+        <div class="card-body">
+            <form method="get" class="row g-3" id="filterForm">
+                <div class="col-md-4">
+                    <label for="search" class="form-label">
+                        <i class="bi bi-search me-1"></i> Buscar
+                    </label>
+                    <input type="text" name="search" id="search" class="form-control" 
+                           placeholder="Nome, CPF, serviço ou responsável..." 
+                           value="{{ search|default:'' }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="tipo_rede" class="form-label">
+                        <i class="bi bi-diagram-3 me-1"></i> Tipo de Rede
+                    </label>
+                    <select name="tipo_rede" id="tipo_rede" class="form-select">
+                        <option value="">Todos</option>
+                        {% for key, value in TIPO_REDE_CHOICES %}
+                        <option value="{{ key }}" {% if tipo_rede_filter == key %}selected{% endif %}>
+                            {{ value }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="status" class="form-label">
+                        <i class="bi bi-check2-circle me-1"></i> Status
+                    </label>
+                    <select name="status" id="status" class="form-select">
+                        <option value="">Todos</option>
+                        {% for key, value in STATUS_CHOICES %}
+                        <option value="{{ key }}" {% if status_filter == key %}selected{% endif %}>
+                            {{ value }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        <i class="bi bi-funnel"></i> Filtrar
+                    </button>
+                    <a href="{% url 'lista_encaminhamentos' %}" class="btn btn-outline-secondary" title="Limpar filtros">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== SUMMARY ===== -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="summary-card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-database me-1"></i> Total
+                    </h5>
+                    <p class="display-6">{{ page_obj.paginator.count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="summary-card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-clock-history me-1"></i> Pendentes
+                    </h5>
+                    <p class="display-6">{{ total_pendentes|default:0 }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="summary-card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-check2-all me-1"></i> Concluídos
+                    </h5>
+                    <p class="display-6">{{ total_concluidos|default:0 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TABLE ===== -->
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Data</th>
+                        <th>Pessoa</th>
+                        <th>Serviço</th>
+                        <th>Tipo de Rede</th>
+                        <th>Status</th>
+                        <th>Responsável</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for encaminhamento in page_obj %}
+                    <tr>
+                        <td class="fw-bold text-muted">{{ forloop.counter }}</td>
+                        <td>{{ encaminhamento.data_encaminhamento|date:"d/m/Y" }}</td>
+                        <td>
+                            <strong>{{ encaminhamento.pessoa.nome_completo }}</strong>
+                            {% if encaminhamento.pessoa.cpf %}
+                            <br><small class="text-muted"><i class="bi bi-credit-card me-1"></i>{{ encaminhamento.pessoa.cpf }}</small>
+                            {% endif %}
+                            {% if encaminhamento.pessoa.apelido %}
+                            <br><small class="text-muted"><i class="bi bi-person me-1"></i>{{ encaminhamento.pessoa.apelido }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ encaminhamento.nome_servico }}</strong>
+                            {% if encaminhamento.responsavel %}
+                            <br><small class="text-muted"><i class="bi bi-person-badge me-1"></i>{{ encaminhamento.responsavel }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-info">
+                                <i class="bi bi-diagram-3 me-1"></i>
+                                {{ encaminhamento.get_tipo_rede_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if encaminhamento.status == 'pendente' %}
+                            <span class="badge bg-warning">
+                                <i class="bi bi-clock me-1"></i> Pendente
+                            </span>
+                            {% elif encaminhamento.status == 'andamento' %}
+                            <span class="badge bg-primary">
+                                <i class="bi bi-arrow-repeat me-1"></i> Em Andamento
+                            </span>
+                            {% elif encaminhamento.status == 'concluido' %}
+                            <span class="badge bg-success">
+                                <i class="bi bi-check2-circle me-1"></i> Concluído
+                            </span>
+                            {% elif encaminhamento.status == 'cancelado' %}
+                            <span class="badge bg-danger">
+                                <i class="bi bi-x-circle me-1"></i> Cancelado
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ encaminhamento.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <i class="bi bi-person-circle me-1 text-muted"></i>
+                            {{ encaminhamento.usuario_responsavel.get_full_name|default:encaminhamento.usuario_responsavel|default:"-" }}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm d-flex justify-content-center" role="group">
+                                <a href="{% url 'detalhes_encaminhamento' encaminhamento.id %}" 
+                                   class="btn btn-outline-primary" title="Detalhes">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'editar_encaminhamento' encaminhamento.id %}" 
+                                   class="btn btn-outline-warning" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'excluir_encaminhamento' encaminhamento.id %}" 
+                                   class="btn btn-outline-danger" title="Excluir"
+                                   onclick="return confirm('Tem certeza que deseja excluir este encaminhamento?');">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="bi bi-inbox"></i>
+                                <h5>Nenhum encaminhamento encontrado</h5>
+                                <p>
+                                    {% if search %}
+                                    Nenhum resultado encontrado para "<strong>{{ search }}</strong>"
+                                    {% else %}
+                                    Comece registrando seu primeiro encaminhamento no sistema.
+                                    {% endif %}
+                                </p>
+                                <a href="{% url 'novo_encaminhamento' %}" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle"></i> Criar primeiro encaminhamento
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <div class="card-footer bg-white border-top d-flex flex-wrap justify-content-between align-items-center gap-2 p-3">
+            <span class="text-muted small">
+                <i class="bi bi-info-circle me-1"></i>
+                Mostrando <strong>{{ page_obj.start_index }}</strong> a <strong>{{ page_obj.end_index }}</strong> de <strong>{{ page_obj.paginator.count }}</strong> registros
+            </span>
+            
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Navegação de páginas">
+                <ul class="pagination pagination-sm mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if tipo_rede_filter %}&tipo_rede={{ tipo_rede_filter }}{% endif %}" aria-label="Primeira">
+                            <span aria-hidden="true">&laquo;&laquo;</span>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if tipo_rede_filter %}&tipo_rede={{ tipo_rede_filter }}{% endif %}" aria-label="Anterior">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if tipo_rede_filter %}&tipo_rede={{ tipo_rede_filter }}{% endif %}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if tipo_rede_filter %}&tipo_rede={{ tipo_rede_filter }}{% endif %}" aria-label="Próxima">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if tipo_rede_filter %}&tipo_rede={{ tipo_rede_filter }}{% endif %}" aria-label="Última">
+                            <span aria-hidden="true">&raquo;&raquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Auto-submit ao mudar selects
+        const selects = document.querySelectorAll('select[name="status"], select[name="tipo_rede"]');
+        selects.forEach(function(select) {
+            select.addEventListener('change', function() {
+                document.getElementById('filterForm').submit();
+            });
+        });
+
+        // Busca com delay (debounce)
+        const searchInput = document.getElementById('search');
+        let timeoutId = null;
+        
+        searchInput.addEventListener('input', function() {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(function() {
+                document.getElementById('filterForm').submit();
+            }, 500);
+        });
+
+        // Adicionar classe para animação nos cards
+        const summaryCards = document.querySelectorAll('.summary-card');
+        summaryCards.forEach((card, index) => {
+            card.style.animationDelay = (index * 0.1) + 's';
+        });
+    });
+</script>
+{% endblock %}

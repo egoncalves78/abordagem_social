@@ -1,0 +1,680 @@
+{% extends 'base.html' %}
+
+{% block title %}SEAS Sarandi - Página Inicial {{ ano_atual }}{% endblock %}
+
+{% block content %}
+{% load static %}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+<style>
+    :root {
+        --seas-primary: #005b96;
+        --seas-secondary: #337ab7;
+        --seas-success: #28a745;
+        --seas-danger: #dc3545;
+        --seas-dark: #2c3e50;
+        --shadow-sm: 0 2px 8px rgba(0,0,0,.06);
+        --shadow-md: 0 6px 18px rgba(0,0,0,.10);
+        --radius: 14px;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fb 0%, #ffffff 100%);
+        font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .sarandi-hero {
+        background: linear-gradient(135deg, var(--seas-primary), var(--seas-secondary));
+        color: white;
+        border-radius: 18px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow-md);
+    }
+
+    .sarandi-hero h1 {
+        font-weight: 800;
+        font-size: 2rem;
+    }
+
+    .sarandi-hero p {
+        max-width: 900px;
+        font-size: 1rem;
+        opacity: .95;
+    }
+
+    .sarandi-card,
+    .news-card,
+    .info-section,
+    .stat-card,
+    .news-nav {
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .sarandi-card {
+        padding: 1.25rem;
+        border-left: 5px solid var(--seas-success);
+        margin-bottom: 1.5rem;
+    }
+
+    .sarandi-card h4,
+    .section-title,
+    .info-section h5 {
+        color: var(--seas-primary);
+        font-weight: 800;
+    }
+
+    .local-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 1rem;
+    }
+
+    .local-action-item {
+        background: #f8fbfd;
+        border-radius: 12px;
+        padding: 1rem;
+        border: 1px solid rgba(0,91,150,.10);
+    }
+
+    .local-action-item i {
+        color: var(--seas-primary);
+        font-size: 1.4rem;
+        margin-bottom: .5rem;
+    }
+
+    .news-nav {
+        padding: .75rem;
+        margin-bottom: 1rem;
+        display: flex;
+        gap: .5rem;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .news-nav-links {
+        display: flex;
+        gap: .5rem;
+        flex-wrap: wrap;
+    }
+
+    .news-nav-links a {
+        text-decoration: none;
+        padding: .45rem .8rem;
+        border-radius: 30px;
+        font-size: .82rem;
+        font-weight: 600;
+        background: #eef5fa;
+        color: var(--seas-primary);
+    }
+
+    .news-nav-links a:hover {
+        background: var(--seas-primary);
+        color: white;
+    }
+
+    .news-card {
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid #b8ccd9;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .news-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+        transition: .25s ease;
+    }
+
+    .news-card.urgent {
+        border-left-color: var(--seas-danger);
+        background: linear-gradient(135deg, white, #fff5f5);
+    }
+
+    .news-year-badge {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        background: #e9f3f8;
+        color: var(--seas-primary);
+        font-size: .7rem;
+        padding: .25rem .65rem;
+        border-radius: 20px;
+        font-weight: bold;
+    }
+
+    .news-meta {
+        display: flex;
+        gap: .75rem;
+        flex-wrap: wrap;
+        margin-bottom: .75rem;
+        font-size: .75rem;
+        color: #6c757d;
+    }
+
+    .news-category {
+        padding: .2rem .6rem;
+        border-radius: 20px;
+        font-size: .7rem;
+        font-weight: 700;
+    }
+
+    .category-gov { background: #005b96; color: white; }
+    .category-policy { background: #28a745; color: white; }
+    .category-investment { background: #ffc107; color: #1a1a2e; }
+    .category-municipal { background: #6f42c1; color: white; }
+
+    .news-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        margin-bottom: .75rem;
+        padding-right: 70px;
+    }
+
+    .news-title a {
+        color: var(--seas-primary);
+        text-decoration: none;
+    }
+
+    .news-title a:hover {
+        text-decoration: underline;
+    }
+
+    .news-excerpt {
+        font-size: .9rem;
+        color: var(--seas-dark);
+        line-height: 1.5;
+        margin-bottom: 1rem;
+    }
+
+    .news-source {
+        font-size: .75rem;
+        color: #6c757d;
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        align-items: center;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        padding: 1rem;
+        text-align: center;
+        border: 1px solid rgba(0,91,150,.1);
+    }
+
+    .stat-icon {
+        font-size: 1.8rem;
+        color: var(--seas-primary);
+        margin-bottom: .5rem;
+    }
+
+    .stat-number {
+        font-size: 1.4rem;
+        font-weight: 900;
+        color: var(--seas-primary);
+    }
+
+    .stat-label,
+    .stat-source {
+        font-size: .75rem;
+        color: #6c757d;
+    }
+
+    .info-section {
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--seas-primary);
+    }
+
+    .info-list {
+        list-style: none;
+        padding-left: 0;
+        margin-bottom: 0;
+    }
+
+    .info-list li {
+        margin-bottom: .75rem;
+        padding-left: 1.5rem;
+        position: relative;
+        font-size: .85rem;
+    }
+
+    .info-list li::before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: var(--seas-success);
+        font-weight: bold;
+    }
+
+    .pagination .page-link {
+        color: var(--seas-primary);
+    }
+
+    .pagination .active .page-link {
+        background: var(--seas-primary);
+        border-color: var(--seas-primary);
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .sarandi-hero {
+            padding: 1.4rem;
+        }
+
+        .sarandi-hero h1 {
+            font-size: 1.55rem;
+        }
+
+        .news-title {
+            padding-right: 0;
+        }
+
+        .news-year-badge {
+            position: static;
+            display: inline-block;
+            margin-bottom: .75rem;
+        }
+    }
+</style>
+
+<div class="container py-3">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-info{% endif %} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="d-flex justify-content-end align-items-center gap-2 mb-3">
+        <i class="fas fa-clock text-muted small"></i>
+        <span class="text-muted small">Última atualização: {{ ultima_atualizacao }}</span>
+        <span class="badge bg-success">
+            <i class="fas fa-location-dot me-1"></i> SEAS Sarandi {{ ano_atual }}
+        </span>
+    </div>
+
+    <section class="sarandi-hero">
+        <span class="badge bg-warning text-dark mb-3">
+            <i class="fas fa-map-location-dot me-1"></i> Sarandi/PR
+        </span>
+
+        <h1>Serviço Especializado em Abordagem Social de Sarandi</h1>
+
+        <p>
+            Página institucional dedicada à atuação do SEAS Sarandi, com foco na busca ativa,
+            escuta qualificada, orientação social, encaminhamentos e articulação da rede de proteção
+            para pessoas em situação de rua e outras situações de risco social no território municipal.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <span class="badge bg-light text-primary">
+                <i class="fas fa-street-view me-1"></i> Abordagem no território
+            </span>
+            <span class="badge bg-light text-primary">
+                <i class="fas fa-hand-holding-heart me-1"></i> Atendimento humanizado
+            </span>
+            <span class="badge bg-light text-primary">
+                <i class="fas fa-network-wired me-1"></i> Rede socioassistencial
+            </span>
+            <span class="badge bg-light text-primary">
+                <i class="fas fa-file-signature me-1"></i> Encaminhamentos técnicos
+            </span>
+        </div>
+    </section>
+
+    <section class="sarandi-card">
+        <h4>
+            <i class="fas fa-house-user me-2"></i>
+            Atuação do SEAS Sarandi
+        </h4>
+
+        <p class="mb-3">
+            O conteúdo principal desta página valoriza a realidade municipal de Sarandi/PR.
+            As notícias nacionais aparecem como apoio informativo, mas o destaque é o serviço local,
+            sua prática territorial e sua articulação com CREAS, saúde, documentação, acolhimento,
+            segurança alimentar e demais políticas públicas.
+        </p>
+
+        <div class="local-actions">
+            <div class="local-action-item">
+                <i class="fas fa-route"></i>
+                <h6>Busca ativa</h6>
+                <p class="small mb-0">Identificação de pessoas em situação de rua, risco social ou violação de direitos no território.</p>
+            </div>
+
+            <div class="local-action-item">
+                <i class="fas fa-comments"></i>
+                <h6>Escuta qualificada</h6>
+                <p class="small mb-0">Acolhimento inicial, orientação social e construção gradual de vínculo com o usuário.</p>
+            </div>
+
+            <div class="local-action-item">
+                <i class="fas fa-id-card"></i>
+                <h6>Documentação e acesso a direitos</h6>
+                <p class="small mb-0">Encaminhamentos para documentação civil, Cadastro Único, saúde e benefícios socioassistenciais.</p>
+            </div>
+
+            <div class="local-action-item">
+                <i class="fas fa-handshake-angle"></i>
+                <h6>Articulação de rede</h6>
+                <p class="small mb-0">Integração com CREAS, CRAS, saúde, acolhimento institucional e demais serviços municipais.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <div class="news-nav">
+                <div>
+                    <strong style="color: var(--seas-primary);">
+                        <i class="fas fa-newspaper me-1"></i> Notícias de apoio
+                    </strong>
+                    <div class="small text-muted">
+                        Exibindo até 4 notícias por página
+                    </div>
+                </div>
+
+                <div class="news-nav-links">
+                    <a href="#noticias">
+                        <i class="fas fa-list me-1"></i> Ver notícias
+                    </a>
+                    <a href="?page=1#noticias">
+                        <i class="fas fa-rotate-left me-1"></i> Primeira página
+                    </a>
+                    <a href="?refresh=1#noticias">
+                        <i class="fas fa-sync-alt me-1"></i> Atualizar
+                    </a>
+                </div>
+            </div>
+
+            <div id="noticias" class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="section-title">
+                    <i class="fas fa-circle-info"></i>
+                    Notícias de apoio ao SUAS — {{ ano_atual }}
+                </h3>
+
+                <span class="badge bg-secondary">
+                    {{ total_noticias|default:0 }} notícias
+                </span>
+            </div>
+
+            {% if page_obj.object_list %}
+                {% for noticia in page_obj.object_list %}
+                    <article class="news-card {% if noticia.urgente %}urgent{% endif %}">
+
+                        <span class="news-year-badge">
+                            <i class="fas fa-calendar-alt me-1"></i>
+                            {% if noticia.data %}
+                                {{ noticia.data|slice:"0:4" }}
+                            {% else %}
+                                {{ ano_atual }}
+                            {% endif %}
+                        </span>
+
+                        <div class="news-meta">
+                            <span>
+                                <i class="far fa-calendar-alt me-1"></i>
+                                {% if noticia.data %}
+                                    {{ noticia.data|slice:"8:10" }}/{{ noticia.data|slice:"5:7" }}/{{ noticia.data|slice:"0:4" }}
+                                {% else %}
+                                    {{ ano_atual }}
+                                {% endif %}
+                            </span>
+
+                            <span class="news-category category-{{ noticia.categoria|default:'gov' }}">
+                                {% if noticia.categoria == 'gov' %}
+                                    Governo Federal
+                                {% elif noticia.categoria == 'policy' %}
+                                    Política Pública
+                                {% elif noticia.categoria == 'investment' %}
+                                    Investimento
+                                {% elif noticia.categoria == 'municipal' %}
+                                    Capacitação
+                                {% else %}
+                                    Notícia
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="news-title">
+                            {% if noticia.link %}
+                                <a href="{{ noticia.link }}" target="_blank" rel="noopener noreferrer">
+                                    {{ noticia.titulo|default:"Notícia sem título" }}
+                                </a>
+                            {% else %}
+                                {{ noticia.titulo|default:"Notícia sem título" }}
+                            {% endif %}
+                        </div>
+
+                        <div class="news-excerpt">
+                            {{ noticia.resumo|default:"Sem resumo disponível."|truncatechars:200 }}
+                        </div>
+
+                        <div class="news-source">
+                            <i class="fas fa-building"></i>
+                            <span>{{ noticia.fonte|default:"Fonte não informada" }}</span>
+
+                            {% if noticia.link %}
+                                <span class="mx-1">•</span>
+                                <a href="{{ noticia.link }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none small">
+                                    Ler matéria completa
+                                    <i class="fas fa-external-link-alt ms-1"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+
+                {% if page_obj.has_other_pages %}
+                    <nav class="mt-4" aria-label="Menu de navegação de notícias">
+                        <ul class="pagination justify-content-center flex-wrap">
+
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1#noticias">
+                                        <i class="fas fa-angle-double-left"></i>
+                                    </a>
+                                </li>
+
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}#noticias">
+                                        <i class="fas fa-angle-left me-1"></i> Anterior
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">
+                                        <i class="fas fa-angle-left me-1"></i> Anterior
+                                    </span>
+                                </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if num == page_obj.number %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}#noticias">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}#noticias">
+                                        Próxima <i class="fas fa-angle-right ms-1"></i>
+                                    </a>
+                                </li>
+
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}#noticias">
+                                        <i class="fas fa-angle-double-right"></i>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">
+                                        Próxima <i class="fas fa-angle-right ms-1"></i>
+                                    </span>
+                                </li>
+                            {% endif %}
+
+                        </ul>
+
+                        <p class="text-center small text-muted">
+                            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                        </p>
+                    </nav>
+                {% endif %}
+
+            {% elif noticias %}
+                {% for noticia in noticias|slice:":4" %}
+                    <article class="news-card">
+                        <div class="news-title">
+                            {% if noticia.link %}
+                                <a href="{{ noticia.link }}" target="_blank" rel="noopener noreferrer">
+                                    {{ noticia.titulo|default:"Notícia sem título" }}
+                                </a>
+                            {% else %}
+                                {{ noticia.titulo|default:"Notícia sem título" }}
+                            {% endif %}
+                        </div>
+
+                        <div class="news-excerpt">
+                            {{ noticia.resumo|default:"Sem resumo disponível."|truncatechars:200 }}
+                        </div>
+
+                        <div class="news-source">
+                            <i class="fas fa-building"></i>
+                            <span>{{ noticia.fonte|default:"Fonte não informada" }}</span>
+                        </div>
+                    </article>
+                {% endfor %}
+
+            {% else %}
+                <div class="text-center p-5 bg-white rounded shadow-sm">
+                    <i class="fas fa-newspaper" style="font-size:3rem;color:#ccc;"></i>
+
+                    <p class="mt-3 text-muted">
+                        Nenhuma notícia de {{ ano_atual }} encontrada.
+                    </p>
+
+                    <a href="?refresh=1#noticias" class="btn btn-primary btn-sm">
+                        <i class="fas fa-sync-alt me-1"></i> Buscar notícias
+                    </a>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <aside class="col-lg-4">
+
+            <div class="info-section">
+                <h5>
+                    <i class="fas fa-location-dot me-2"></i> SEAS Sarandi no território
+                </h5>
+                <p class="small mb-0">
+                    O SEAS Sarandi atua no território municipal por meio de busca ativa,
+                    orientação social, encaminhamentos, registro técnico e articulação com a rede pública.
+                </p>
+            </div>
+
+            <h5 class="mb-3" style="color: var(--seas-primary);">
+                <i class="fas fa-chart-line me-2"></i> Dados {{ ano_atual }}
+            </h5>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-number">{{ dados.familias_cadunico|default:"—" }}</div>
+                    <div class="stat-label">Famílias no Cadastro Único</div>
+                    <div class="stat-source">{{ dados.fonte_cadunico|default:"Cadastro Único" }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-building"></i></div>
+                    <div class="stat-number">{{ dados.centros_pop|default:"—" }}</div>
+                    <div class="stat-label">Centros POP no Brasil</div>
+                    <div class="stat-source">{{ dados.fonte_censo_suas|default:"Censo SUAS" }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-city"></i></div>
+                    <div class="stat-number">{{ dados.municipios_servico|default:"—" }}</div>
+                    <div class="stat-label">Municípios com serviço ativo</div>
+                    <div class="stat-source">MDS/SUAS {{ ano_atual }}</div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h5>
+                    <i class="fas fa-route me-2"></i> Fluxo básico do atendimento
+                </h5>
+
+                <ul class="info-list">
+                    <li>Identificação da demanda no território de Sarandi.</li>
+                    <li>Escuta qualificada e construção de vínculo.</li>
+                    <li>Registro técnico da abordagem social.</li>
+                    <li>Encaminhamento para CREAS, saúde, documentação ou acolhimento.</li>
+                    <li>Acompanhamento e articulação com a rede municipal.</li>
+                </ul>
+            </div>
+
+            <div class="info-section">
+                <h5>
+                    <i class="fas fa-gavel me-2"></i> Base legal
+                </h5>
+
+                <ul class="info-list">
+                    <li><strong>Decreto nº 7.053/2009</strong> — Política Nacional para População em Situação de Rua.</li>
+                    <li><strong>Resolução CNJ nº 425/2021</strong> — Atenção a pessoas em situação de rua.</li>
+                    <li><strong>Tipificação Nacional</strong> — Serviços Socioassistenciais do SUAS.</li>
+                    <li><strong>Proteção Social Especial</strong> — Média Complexidade.</li>
+                </ul>
+            </div>
+
+            <div class="info-section">
+                <h5>
+                    <i class="fas fa-info-circle me-2"></i> Sobre o SEAS Sarandi
+                </h5>
+
+                <p class="small">
+                    O Serviço Especializado em Abordagem Social de Sarandi realiza busca ativa,
+                    orientação, encaminhamento e articulação da rede para pessoas em situação de rua,
+                    trabalho infantil, exploração sexual, uso abusivo de substâncias e outras situações
+                    de risco social.
+                </p>
+
+                <p class="small mb-0">
+                    <strong>Objetivo:</strong> garantir acesso a direitos, proteção social e atendimento humanizado.
+                </p>
+            </div>
+
+        </aside>
+    </div>
+
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Visualizar Encaminhamentos</title>
+</head>
+<body>
+    <h1>Encaminhamentos</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Nome</th>
+                <th>Local</th>
+                <th>Demanda</th>
+                <th>Observações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for encaminhamento in encaminhamentos %}
+                <tr>
+                    <td>{{ encaminhamento.data_encaminhamento }}</td>
+                    <td>{{ encaminhamento.nome }}</td>
+                    <td>{{ encaminhamento.local }}</td>
+                    <td>{{ encaminhamento.demanda }}</td>
+                    <td>{{ encaminhamento.observacoes }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5">Nenhum encaminhamento encontrado.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{% url 'criar_encaminhamento' %}">Criar Novo Encaminhamento</a>
+</body>
+</html>

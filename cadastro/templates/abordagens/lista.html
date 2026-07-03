@@ -1,0 +1,586 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Abordagens{% endblock %}
+
+{% block content %}
+<style>
+/* Layout geral */
+.container {
+    max-width: 1300px;
+}
+
+/* Cabeçalho */
+.page-header {
+    background: linear-gradient(135deg, #0a5b8a, #1a6d9f, #2a7db0);
+    color: #fff;
+    padding: 2rem;
+    border-radius: 16px;
+    text-align: center;
+    margin-bottom: 2rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    position: relative;
+    animation: slideInDown 0.5s ease;
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-header h1 {
+    font-weight: 800;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+}
+
+.page-header p {
+    font-size: 1rem;
+    opacity: 0.95;
+    margin-bottom: 0;
+}
+
+/* Botão Voltar no cabeçalho */
+.btn-back-header {
+    position: absolute;
+    left: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-back-header:hover {
+    background: rgba(255,255,255,0.3);
+    color: white;
+    transform: translateY(-50%) translateX(-3px);
+}
+
+/* Card de filtros */
+.filter-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.8rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+    transition: box-shadow 0.3s ease;
+    border: 1px solid #e0e0e0;
+}
+
+.filter-card:hover {
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.filter-card label {
+    font-weight: 600;
+    color: #0a5b8a;
+    margin-bottom: 0.5rem;
+}
+
+.filter-card .form-control, 
+.filter-card .form-select {
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    transition: all 0.3s ease;
+}
+
+.filter-card .form-control:focus, 
+.filter-card .form-select:focus {
+    border-color: #0a5b8a;
+    box-shadow: 0 0 0 0.2rem rgba(10, 91, 138, 0.25);
+}
+
+/* Botões de ação principal */
+.btn-primary {
+    background: linear-gradient(135deg, #0a5b8a, #1a6d9f);
+    border: none;
+    border-radius: 10px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(10, 91, 138, 0.3);
+    background: linear-gradient(135deg, #0a5b8a, #2a7db0);
+}
+
+/* Tabela */
+.table {
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    background: white;
+}
+
+.table thead {
+    background: linear-gradient(135deg, #0a5b8a, #1a6d9f);
+    color: #fff;
+}
+
+.table thead th {
+    font-weight: 600;
+    padding: 1rem;
+    border: none;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.table tbody tr {
+    transition: all 0.3s ease;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.table tbody tr:hover {
+    background: linear-gradient(90deg, #f8f9fa, #e8f4f8);
+    transform: scale(1.01);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.table tbody td {
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+/* Botões de ação da tabela */
+.action-btn-group {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.action-btn {
+    padding: 0.4rem 1rem;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #ffc107, #ffb300);
+    color: #000;
+}
+
+.btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.4);
+    background: linear-gradient(135deg, #ffb300, #ffa000);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+    background: linear-gradient(135deg, #c82333, #bd2130);
+}
+
+/* Botão Nova Abordagem */
+.btn-success {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    border: none;
+    border-radius: 12px;
+    padding: 0.8rem 2rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+    background: linear-gradient(135deg, #20c997, #28a745);
+}
+
+/* Botão Voltar inferior */
+.btn-back-footer {
+    background: linear-gradient(135deg, #6c757d, #5a6268);
+    border: none;
+    border-radius: 10px;
+    padding: 0.6rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-back-footer:hover {
+    transform: translateX(-3px);
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+    background: linear-gradient(135deg, #5a6268, #495057);
+}
+
+/* Badge para número de pessoas */
+.badge-info {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    color: white;
+    padding: 0.3rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Observações com limite de texto */
+.observacoes-text {
+    max-width: 250px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.observacoes-text:hover {
+    white-space: normal;
+    background: #f8f9fa;
+    padding: 5px;
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Modal melhorado */
+.modal-content {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    border-radius: 16px 16px 0 0;
+    padding: 1rem 1.5rem;
+}
+
+.modal-header .btn-close {
+    filter: brightness(0) invert(1);
+}
+
+.modal-title {
+    font-weight: 700;
+}
+
+.modal-body {
+    padding: 1.5rem;
+    font-size: 1rem;
+}
+
+.modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #e0e0e0;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .btn-back-header {
+        position: static;
+        transform: none;
+        margin-bottom: 1rem;
+        display: inline-block;
+    }
+    
+    .page-header {
+        padding: 1.5rem;
+    }
+    
+    .page-header h1 {
+        font-size: 1.5rem;
+        margin-top: 0.5rem;
+    }
+    
+    .action-btn-group {
+        flex-direction: column;
+        gap: 6px;
+    }
+    
+    .action-btn {
+        width: 100%;
+    }
+    
+    .table thead {
+        font-size: 0.8rem;
+    }
+    
+    .table tbody td {
+        font-size: 0.85rem;
+        padding: 0.75rem;
+    }
+}
+
+/* Estatísticas rápidas */
+.stats-badge {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 0.5rem 1rem;
+    margin-bottom: 1rem;
+    display: inline-block;
+    border-left: 4px solid #0a5b8a;
+}
+
+/* Animação de fade para a tabela */
+.table tbody tr {
+    animation: fadeInUp 0.4s ease backwards;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+
+<div class="container mt-4">
+    <!-- Cabeçalho com botão voltar -->
+    <div class="page-header">
+        <a href="{% url 'pagina_inicial' %}" class="btn btn-back-header">
+            <i class="bi bi-arrow-left-circle me-1"></i> Voltar ao Início
+        </a>
+        <h1>
+            <i class="bi bi-clipboard-check me-2"></i> 
+            Lista de Abordagens Sociais
+        </h1>
+        <p>Gerencie, pesquise, filtre e acompanhe todas as abordagens realizadas</p>
+    </div>
+
+    <!-- Estatísticas rápidas -->
+    <div class="stats-badge">
+        <i class="bi bi-info-circle-fill text-info me-2"></i>
+        <strong>Total de abordagens:</strong> {{ abordagens.count }} | 
+        <i class="bi bi-people-fill text-primary ms-2 me-1"></i>
+        <strong>Total de pessoas atendidas:</strong> 
+        {% with total_pessoas=0 %}
+            {% for a in abordagens %}
+                {% if forloop.last %}
+                    {% with total_pessoas=total_pessoas|add:a.numero_pessoas_atendidas %}
+                        {{ total_pessoas }}
+                    {% endwith %}
+                {% endif %}
+            {% endfor %}
+        {% endwith %}
+    </div>
+
+    <!-- Formulário de Pesquisa e Filtros -->
+    <div class="filter-card">
+        <form method="GET" action="{% url 'abordagens_lista' %}">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="q" class="form-label">
+                        <i class="bi bi-search"></i> Pesquisar
+                    </label>
+                    <input type="text" id="q" name="q" value="{{ request.GET.q }}" 
+                           class="form-control" 
+                           placeholder="Local, endereço ou observações...">
+                </div>
+                <div class="col-md-3">
+                    <label for="data_inicio" class="form-label">
+                        <i class="bi bi-calendar"></i> Data inicial
+                    </label>
+                    <input type="date" id="data_inicio" name="data_inicio" 
+                           value="{{ request.GET.data_inicio }}" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label for="data_fim" class="form-label">
+                        <i class="bi bi-calendar"></i> Data final
+                    </label>
+                    <input type="date" id="data_fim" name="data_fim" 
+                           value="{{ request.GET.data_fim }}" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel-fill me-1"></i> Filtrar
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Botão para limpar filtros -->
+            {% if request.GET.q or request.GET.data_inicio or request.GET.data_fim %}
+            <div class="row mt-3">
+                <div class="col-12">
+                    <a href="{% url 'abordagens_lista' %}" class="btn btn-secondary btn-sm">
+                        <i class="bi bi-x-circle me-1"></i> Limpar filtros
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Tabela de Abordagens -->
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-calendar3 me-1"></i> Data</th>
+                    <th><i class="bi bi-geo-alt me-1"></i> Local</th>
+                    <th><i class="bi bi-people me-1"></i> Nº de Pessoas</th>
+                    <th><i class="bi bi-chat-text me-1"></i> Observações</th>
+                    <th class="text-center"><i class="bi bi-tools me-1"></i> Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for abordagem in abordagens %}
+                <tr style="animation-delay: {{ forloop.counter0|divisibleby:5 }}s">
+                    <td class="fw-bold">{{ abordagem.data_abordagem|date:"d/m/Y" }}</td>
+                    <td>{{ abordagem.local_abordagem }}</td>
+                    <td>
+                        <span class="badge-info">
+                            <i class="bi bi-person"></i> {{ abordagem.numero_pessoas_atendidas }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="observacoes-text" title="{{ abordagem.observacoes|default:'Sem observações' }}">
+                            {{ abordagem.observacoes|default:"<span class='text-muted'>—</span>" }}
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="action-btn-group">
+                            <!-- Editar -->
+                            <a href="{% url 'editar_abordagem' abordagem.id %}" 
+                               class="btn btn-warning action-btn">
+                                <i class="bi bi-pencil-fill"></i> Editar
+                            </a>
+
+                            <!-- Excluir -->
+                            <button type="button" class="btn btn-danger action-btn" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#deleteModal"
+                                    data-id="{{ abordagem.id }}"
+                                    data-local="{{ abordagem.local_abordagem }}"
+                                    data-data="{{ abordagem.data_abordagem|date:'d/m/Y' }}">
+                                <i class="bi bi-trash-fill"></i> Excluir
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5">
+                        <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                        <p class="text-muted mt-2">Nenhuma abordagem encontrada para os filtros aplicados.</p>
+                        <a href="{% url 'adicionar_abordagem' %}" class="btn btn-success btn-sm mt-2">
+                            <i class="bi bi-plus-circle me-1"></i> Adicionar primeira abordagem
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Botões de ação inferior -->
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        <a href="{% url 'pagina_inicial' %}" class="btn btn-back-footer">
+            <i class="bi bi-arrow-left-circle me-2"></i> Voltar para o início
+        </a>
+        
+        <div>
+            <!-- Botão Exportar (opcional) -->
+            <a href="#" class="btn btn-outline-secondary me-2" onclick="exportTableToCSV()">
+                <i class="bi bi-download me-1"></i> Exportar
+            </a>
+            
+            <a href="{% url 'adicionar_abordagem' %}" class="btn btn-success px-4 py-2">
+                <i class="bi bi-plus-circle me-2"></i> Nova Abordagem
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de exclusão aprimorado -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirmar Exclusão
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    Esta ação não poderá ser desfeita!
+                </div>
+                <p class="mb-0">
+                    Tem certeza que deseja excluir a abordagem em 
+                    <strong class="text-danger" id="modalLocal"></strong> do dia 
+                    <strong class="text-danger" id="modalData"></strong>?
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i> Cancelar
+                </button>
+                <a href="#" class="btn btn-danger" id="confirmDeleteBtn">
+                    <i class="bi bi-trash-fill me-1"></i> Sim, excluir
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Modal de exclusão
+var deleteModal = document.getElementById('deleteModal')
+deleteModal.addEventListener('show.bs.modal', function (event) {
+  var button = event.relatedTarget
+  var id = button.getAttribute('data-id')
+  var local = button.getAttribute('data-local')
+  var data = button.getAttribute('data-data')
+
+  document.getElementById('modalLocal').textContent = local
+  document.getElementById('modalData').textContent = data
+  document.getElementById('confirmDeleteBtn').href = '/abordagem/deletar/' + id + '/'
+})
+
+// Função para exportar tabela para CSV
+function exportTableToCSV() {
+    var table = document.querySelector('.table');
+    var rows = table.querySelectorAll('tr');
+    var csvContent = "data:text/csv;charset=utf-8,";
+    
+    rows.forEach(function(row) {
+        var cols = row.querySelectorAll('th, td');
+        var rowData = [];
+        cols.forEach(function(col) {
+            // Remove ícones e HTML dos dados
+            var text = col.innerText.trim();
+            rowData.push('"' + text.replace(/"/g, '""') + '"');
+        });
+        csvContent += rowData.join(",") + "\n";
+    });
+    
+    var encodedUri = encodeURI(csvContent);
+    var link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "abordagens_" + new Date().toISOString().slice(0,19) + ".csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Tooltip para observações
+document.querySelectorAll('.observacoes-text').forEach(el => {
+    if (el.innerText.length > 50) {
+        el.style.cursor = 'pointer';
+    }
+});
+</script>
+{% endblock %}

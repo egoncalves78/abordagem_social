@@ -1,0 +1,694 @@
+{% extends 'base.html' %}
+
+{% block title %}Cadastro de Familiares | SEAS{% endblock %}
+
+{% block content %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        header {
+            background: lch(39.3% 52.6 281.95);
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.9em;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        }
+        
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        .required::after {
+            content: " *";
+            color: var(--accent);
+        }
+        
+        .dependent-item {
+            border-left: 4px solid var(--secondary);
+            background-color: var(--light);
+        }
+        
+        .statistics {
+            background-color: #e8f4fc;
+            border-radius: 6px;
+        }
+        
+        .familiares-cadastrados {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .familiares-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+
+    <div class="container" style="background-color: #0d6efd1a;">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle p-2 me-3" style="background-color: #0d6efd1a;">
+                    <i class="fas fa-hands-helping text-primary fs-4"></i>
+                </div>
+                <div>
+                    <h1 class="h3 mb-0 fw-bold text-dark">Sistema SEAS</h1>
+                    <p class="mb-0 text-muted">Gestão e Acompanhamento de Pessoas em Situação de Rua</p>
+                </div>
+            </div>
+            <div class="px-3 py-1 rounded-pill" style="background-color: rgba(13, 110, 253, 0.1);">
+                <i class="fas fa-user me-2 text-primary"></i>
+                Usuário: <strong class="text-dark">{{ user}}</strong>
+            </div>
+        </div>
+    </div>
+    
+</head>
+<body>
+    <!-- Main Content -->
+    <main class="container mb-5">
+        <!-- Alert Info -->
+        <div class="alert alert-info border-start border-4 border-info">
+            <strong><i class="fas fa-info-circle me-2"></i>Informação:</strong> 
+            Este formulário tem como objetivo cadastrar familiares de pessoas em situação de rua, 
+            com foco especial no levantamento de indicadores sobre crianças e adolescentes dependentes.
+        </div>
+        
+        <!-- Dados da Pessoa em Situação de Rua -->
+        <div class="card mb-4">
+            <div class="card-header py-3">
+                <h2 class="h5 mb-0"><i class="fas fa-user text-primary me-2"></i>Dados da Pessoa em Situação de Rua</h2>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="pessoa_id" class="form-label required">Pessoa Cadastrada</label>
+                        <select id="pessoa_id" class="form-select" required>
+                            <option value="">Selecione uma pessoa</option>
+                            {% for pessoa in pessoas_rua|dictsort:"nome_completo" %}
+                            <option value="{{ pessoa.id }}" data-cadastro="{{ pessoa.data_cadastro|date:'Y-m-d' }}">
+                                {{ pessoa.nome_completo|title }}
+                                {% if pessoa.cpf %}(CPF: {{ pessoa.cpf }}){% endif %}
+                                {% if pessoa.data_nascimento %} - {{ pessoa.calcular_idade }} anos{% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="data_cadastro" class="form-label">Data do Cadastro</label>
+                        <input type="date" id="data_cadastro" class="form-control" readonly>
+                    </div>
+                </div>
+                
+                <!-- Familiares já cadastrados -->
+                <div id="familiares-cadastrados" class="familiares-cadastrados mt-4" style="display: none;">
+                    <h5 class="mb-3"><i class="fas fa-list me-2 text-primary"></i>Familiares já Cadastrados</h5>
+                    <div id="lista-familiares-cadastrados" class="familiares-list">
+                        <!-- Os familiares cadastrados serão carregados aqui via AJAX -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dados do Familiar -->
+        <div class="card mb-4">
+            <div class="card-header py-3">
+                <h2 class="h5 mb-0"><i class="fas fa-users text-primary me-2"></i>Dados do Familiar</h2>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="nome_familiar" class="form-label required">Nome Completo</label>
+                        <input type="text" id="nome_familiar" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="cpf_familiar" class="form-label">CPF</label>
+                        <input type="text" id="cpf_familiar" class="form-control" placeholder="000.000.000-00">
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="data_nascimento" class="form-label required">Data de Nascimento</label>
+                        <input type="date" id="data_nascimento" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="parentesco" class="form-label required">Parentesco</label>
+                        <select id="parentesco" class="form-select" required>
+                            <option value="">Selecione o parentesco</option>
+                            <option value="filho">Filho(a)</option>
+                            <option value="irmao">Irmão(ã)</option>
+                            <option value="pai">Pai</option>
+                            <option value="mae">Mãe</option>
+                            <option value="conjuge">Cônjuge/Companheiro(a)</option>
+                            <option value="outro">Outro</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="escolaridade" class="form-label">Escolaridade</label>
+                        <select id="escolaridade" class="form-select">
+                            <option value="">Selecione a escolaridade</option>
+                            <option value="nenhuma">Nenhuma</option>
+                            <option value="fundamental_incompleto">Fundamental Incompleto</option>
+                            <option value="fundamental_completo">Fundamental Completo</option>
+                            <option value="medio_incompleto">Médio Incompleto</option>
+                            <option value="medio_completo">Médio Completo</option>
+                            <option value="superior_incompleto">Superior Incompleto</option>
+                            <option value="superior_completo">Superior Completo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="ocupacao" class="form-label">Ocupação</label>
+                        <input type="text" id="ocupacao" class="form-control">
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input type="checkbox" id="dependente" class="form-check-input">
+                            <label for="dependente" class="form-check-label">É dependente (criança ou adolescente)</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Informações do Dependente (aparece quando marcado como dependente) -->
+                <div id="info_dependente" class="mt-4 p-3 border rounded" style="display: none;">
+                    <h6 class="mb-3 text-primary"><i class="fas fa-child me-2"></i>Informações do Dependente</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="responsavel_financeiro" class="form-label">Responsável Financeiro</label>
+                            <input type="text" id="responsavel_financeiro" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="escola" class="form-label">Frequenta Escola?</label>
+                            <select id="escola" class="form-select">
+                                <option value="">Selecione</option>
+                                <option value="sim">Sim</option>
+                                <option value="nao">Não</option>
+                                <option value="evasao">Evasão Escolar</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label for="observacoes" class="form-label">Observações sobre a situação da criança/adolescente</label>
+                            <textarea id="observacoes" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <button type="button" class="btn btn-secondary" id="btn-limpar">
+                        <i class="fas fa-eraser me-2"></i>Limpar
+                    </button>
+                    <button type="button" class="btn btn-primary" id="btn-adicionar">
+                        <i class="fas fa-plus me-2"></i>Adicionar Familiar
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Familiares Cadastrados -->
+        <div class="card">
+            <div class="card-header py-3">
+                <h2 class="h5 mb-0"><i class="fas fa-list text-primary me-2"></i>Familiares Cadastrados (Sessão Atual)</h2>
+            </div>
+            <div class="card-body">
+                <div id="lista-familiares">
+                    <p class="text-muted text-center py-4"><i class="fas fa-inbox me-2"></i>Nenhum familiar cadastrado ainda.</p>
+                </div>
+                
+                <div class="mt-4">
+                    <label for="resumo_criancas_adolescentes" class="form-label">Resumo sobre crianças e adolescentes dependentes</label>
+                    <textarea id="resumo_criancas_adolescentes" class="form-control" rows="4" placeholder="Informações relevantes sobre a situação das crianças e adolescentes dependentes..."></textarea>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <button type="button" class="btn btn-secondary" id="btn-cancelar">
+                        <i class="fas fa-times me-2"></i>Cancelar
+                    </button>
+                    <button type="button" class="btn btn-success" id="btn-finalizar">
+                        <i class="fas fa-check me-2"></i>Finalizar Cadastro
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-light py-4 mt-5 border-top">
+        <div class="container text-center text-muted">
+            <p class="mb-0">Sistema SEAS - Secretaria de Assistência Social &copy; 2023</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <script>
+        // CSRF Token para requisições AJAX
+        function getCSRFToken() {
+            return document.querySelector('[name=csrfmiddlewaretoken]').value;
+        }
+
+        $(document).ready(function() {
+            // Preenche a data atual no campo de data de cadastro
+            const hoje = new Date().toISOString().split('T')[0];
+            $('#data_cadastro').val(hoje);
+            
+            // Atualiza data de cadastro quando selecionar uma pessoa
+            $('#pessoa_id').change(function() {
+                const selectedOption = $(this).find('option:selected');
+                const dataCadastro = selectedOption.data('cadastro');
+                const pessoaId = $(this).val();
+                
+                if (dataCadastro) {
+                    $('#data_cadastro').val(dataCadastro);
+                }
+                
+                // Carrega os familiares já cadastrados para a pessoa selecionada
+                if (pessoaId) {
+                    carregarFamiliaresCadastrados(pessoaId);
+                } else {
+                    $('#familiares-cadastrados').hide();
+                }
+            });
+            
+            // Mostra/oculta seção de informações de dependentes
+            $('#dependente').change(function() {
+                if (this.checked) {
+                    $('#info_dependente').show();
+                } else {
+                    $('#info_dependente').hide();
+                }
+            });
+            
+            // Lista para armazenar os familiares cadastrados
+            let familiares = [];
+            
+            // Botão para adicionar familiar
+            $('#btn-adicionar').click(function() {
+                const pessoaId = $('#pessoa_id').val();
+                const nomeFamiliar = $('#nome_familiar').val();
+                const dataNascimento = $('#data_nascimento').val();
+                const parentesco = $('#parentesco').val();
+                const isDependente = $('#dependente').is(':checked');
+                
+                if (!pessoaId || !nomeFamiliar || !dataNascimento || !parentesco) {
+                    alert('Por favor, preencha todos os campos obrigatórios.');
+                    return;
+                }
+                
+                // Calcular idade a partir da data de nascimento
+                const idade = calcularIdade(dataNascimento);
+                
+                // Criar objeto com os dados do familiar
+                const familiar = {
+                    id: Date.now(), // ID simples baseado no timestamp
+                    nome: nomeFamiliar,
+                    dataNascimento: dataNascimento,
+                    idade: idade,
+                    parentesco: parentesco,
+                    dependente: isDependente,
+                    escolaridade: $('#escolaridade').val(),
+                    ocupacao: $('#ocupacao').val(),
+                    cpf: $('#cpf_familiar').val(),
+                    responsavelFinanceiro: isDependente ? $('#responsavel_financeiro').val() : '',
+                    frequentaEscola: isDependente ? $('#escola').val() : '',
+                    observacoes: isDependente ? $('#observacoes').val() : ''
+                };
+                
+                // Adicionar à lista
+                familiares.push(familiar);
+                
+                // Atualizar a lista na interface
+                atualizarListaFamiliares();
+                
+                // Limpar o formulário
+                limparFormulario();
+                
+                // Mostrar mensagem de sucesso
+                mostrarMensagem('Familiar adicionado com sucesso!', 'success');
+            });
+            
+            // Botão para limpar formulário
+            $('#btn-limpar').click(limparFormulario);
+            
+            // Botão para cancelar
+            $('#btn-cancelar').click(function() {
+                if (familiares.length > 0 && !confirm('Tem certeza que deseja cancelar? Todos os dados não salvos serão perdidos.')) {
+                    return;
+                }
+                window.location.href = '/'; // Redirecionar para a página inicial
+            });
+            
+            // Botão para finalizar cadastro
+            $('#btn-finalizar').click(function() {
+                if (familiares.length === 0) {
+                    alert('Adicione pelo menos um familiar antes de finalizar.');
+                    return;
+                }
+                
+                const pessoaId = $('#pessoa_id').val();
+                const resumo = $('#resumo_criancas_adolescentes').val();
+                
+                // Preparar dados para envio
+                const data = {
+                    pessoa_id: pessoaId,
+                    familiares: familiares,
+                    resumo_criancas_adolescentes: resumo
+                };
+                
+                // Enviar para o servidor
+                $.ajax({
+                    url: '', // URL atual
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    headers: {
+                        'X-CSRFToken': getCSRFToken()
+                    },
+                    beforeSend: function() {
+                        $('#btn-finalizar').prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Salvando...');
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            mostrarMensagem(response.message, 'success');
+                            
+                            // Mostrar estatísticas
+                            const stats = response.estatisticas;
+                            alert(`Cadastro concluído com sucesso!\n\nTotal de familiares: ${stats.total_familiares}\nDependentes (crianças/adolescentes): ${stats.total_dependentes}\nCrianças (0-12 anos): ${stats.criancas}\nAdolescentes (13-17 anos): ${stats.adolescentes}`);
+                            
+                            // Limpar tudo
+                            familiares = [];
+                            atualizarListaFamiliares();
+                            $('#pessoa_id').val('');
+                            $('#data_cadastro').val(hoje);
+                            $('#resumo_criancas_adolescentes').val('');
+                            $('#familiares-cadastrados').hide();
+                        } else {
+                            mostrarMensagem(response.message, 'danger');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        mostrarMensagem('Erro ao salvar os dados: ' + error, 'danger');
+                    },
+                    complete: function() {
+                        $('#btn-finalizar').prop('disabled', false).html('<i class="fas fa-check me-2"></i>Finalizar Cadastro');
+                    }
+                });
+            });
+            
+            // Função para carregar familiares já cadastrados
+            function carregarFamiliaresCadastrados(pessoaId) {
+                $.ajax({
+                    url: `/api/familiares/${pessoaId}/`,
+                    type: 'GET',
+                    beforeSend: function() {
+                        $('#lista-familiares-cadastrados').html('<p class="text-center"><i class="fas fa-spinner fa-spin me-2"></i>Carregando...</p>');
+                    },
+                    success: function(data) {
+                        if (data.familiares && data.familiares.length > 0) {
+                            let html = '';
+                            
+                            // Contadores para estatísticas
+                            let totalDependentes = 0;
+                            let criancas = 0; // 0-12 anos
+                            let adolescentes = 0; // 13-17 anos
+                            
+                            data.familiares.forEach(familiar => {
+                                // Atualizar contadores
+                                if (familiar.dependente) {
+                                    totalDependentes++;
+                                    if (familiar.idade <= 12) {
+                                        criancas++;
+                                    } else if (familiar.idade <= 17) {
+                                        adolescentes++;
+                                    }
+                                }
+                                
+                                html += `
+                                <div class="dependent-item p-3 mb-3 rounded">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="mb-0">${familiar.nome}</h5>
+                                    </div>
+                                    <p class="mb-1"><strong>Idade:</strong> ${familiar.idade} anos</p>
+                                    <p class="mb-1"><strong>Parentesco:</strong> ${obterTextoParentesco(familiar.parentesco)}</p>
+                                    <p class="mb-1"><strong>Dependente:</strong> ${familiar.dependente ? 'Sim' : 'Não'}</p>
+                                    ${familiar.escolaridade ? `<p class="mb-1"><strong>Escolaridade:</strong> ${obterTextoEscolaridade(familiar.escolaridade)}</p>` : ''}
+                                    ${familiar.ocupacao ? `<p class="mb-1"><strong>Ocupação:</strong> ${familiar.ocupacao}</p>` : ''}
+                                    ${familiar.dependente ? `
+                                        ${familiar.frequentaEscola ? `<p class="mb-1"><strong>Frequenta escola:</strong> ${obterTextoFrequentaEscola(familiar.frequentaEscola)}</p>` : ''}
+                                        ${familiar.observacoes ? `<p class="mb-0"><strong>Observações:</strong> ${familiar.observacoes}</p>` : ''}
+                                    ` : ''}
+                                </div>
+                                `;
+                            });
+                            
+                            // Adicionar estatísticas no topo
+                            html = `
+                            <div class="statistics p-3 mb-4 rounded">
+                                <h5 class="mb-2"><i class="fas fa-chart-bar text-primary me-2"></i>Resumo de Dependentes Cadastrados</h5>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <strong>Total de dependentes:</strong> ${totalDependentes}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>Crianças (0-12 anos):</strong> ${criancas}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>Adolescentes (13-17 anos):</strong> ${adolescentes}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>Total de familiares:</strong> ${data.familiares.length}
+                                    </div>
+                                </div>
+                            </div>
+                            ` + html;
+                            
+                            $('#lista-familiares-cadastrados').html(html);
+                            $('#familiares-cadastrados').show();
+                        } else {
+                            $('#lista-familiares-cadastrados').html('<p class="text-muted text-center py-4"><i class="fas fa-inbox me-2"></i>Nenhum familiar cadastrado para esta pessoa.</p>');
+                            $('#familiares-cadastrados').show();
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        $('#lista-familiares-cadastrados').html('<p class="text-danger text-center py-4"><i class="fas fa-exclamation-triangle me-2"></i>Erro ao carregar familiares cadastrados.</p>');
+                        $('#familiares-cadastrados').show();
+                    }
+                });
+            }
+            
+            // Função para calcular idade a partir da data de nascimento
+            function calcularIdade(dataNascimento) {
+                const hoje = new Date();
+                const nascimento = new Date(dataNascimento);
+                let idade = hoje.getFullYear() - nascimento.getFullYear();
+                const mes = hoje.getMonth() - nascimento.getMonth();
+                
+                if (mes < 0 || (mes === 0 && hoje.getDate() < nascimento.getDate())) {
+                    idade--;
+                }
+                
+                return idade;
+            }
+            
+            // Função para atualizar a lista de familiares na interface
+            function atualizarListaFamiliares() {
+                const lista = $('#lista-familiares');
+                
+                if (familiares.length === 0) {
+                    lista.html('<p class="text-muted text-center py-4"><i class="fas fa-inbox me-2"></i>Nenhum familiar cadastrado ainda.</p>');
+                    return;
+                }
+                
+                let html = '';
+                
+                // Contadores para estatísticas
+                let totalDependentes = 0;
+                let criancas = 0; // 0-12 anos
+                let adolescentes = 0; // 13-17 anos
+                
+                familiares.forEach(familiar => {
+                    // Atualizar contadores
+                    if (familiar.dependente) {
+                        totalDependentes++;
+                        if (familiar.idade <= 12) {
+                            criancas++;
+                        } else if (familiar.idade <= 17) {
+                            adolescentes++;
+                        }
+                    }
+                    
+                    html += `
+                    <div class="dependent-item p-3 mb-3 rounded">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="mb-0">${familiar.nome}</h5>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="removerFamiliar(${familiar.id})">
+                                <i class="fas fa-trash"></i> Remover
+                            </button>
+                        </div>
+                        <p class="mb-1"><strong>Idade:</strong> ${familiar.idade} anos</p>
+                        <p class="mb-1"><strong>Parentesco:</strong> ${obterTextoParentesco(familiar.parentesco)}</p>
+                        <p class="mb-1"><strong>Dependente:</strong> ${familiar.dependente ? 'Sim' : 'Não'}</p>
+                        ${familiar.escolaridade ? `<p class="mb-1"><strong>Escolaridade:</strong> ${obterTextoEscolaridade(familiar.escolaridade)}</p>` : ''}
+                        ${familiar.ocupacao ? `<p class="mb-1"><strong>Ocupação:</strong> ${familiar.ocupacao}</p>` : ''}
+                        ${familiar.dependente ? `
+                            ${familiar.frequentaEscola ? `<p class="mb-1"><strong>Frequenta escola:</strong> ${obterTextoFrequentaEscola(familiar.frequentaEscola)}</p>` : ''}
+                            ${familiar.observacoes ? `<p class="mb-0"><strong>Observações:</strong> ${familiar.observacoes}</p>` : ''}
+                        ` : ''}
+                    </div>
+                    `;
+                });
+                
+                // Adicionar estatísticas no topo
+                html = `
+                <div class="statistics p-3 mb-4 rounded">
+                    <h5 class="mb-2"><i class="fas fa-chart-bar text-primary me-2"></i>Resumo de Dependentes (Sessão Atual)</h5>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <strong>Total de dependentes:</strong> ${totalDependentes}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Crianças (0-12 anos):</strong> ${criancas}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Adolescentes (13-17 anos):</strong> ${adolescentes}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Total de familiares:</strong> ${familiares.length}
+                        </div>
+                    </div>
+                </div>
+                ` + html;
+                
+                lista.html(html);
+            }
+            
+            // Função para limpar o formulário
+            function limparFormulario() {
+                $('#nome_familiar').val('');
+                $('#cpf_familiar').val('');
+                $('#data_nascimento').val('');
+                $('#parentesco').val('');
+                $('#escolaridade').val('');
+                $('#ocupacao').val('');
+                $('#dependente').prop('checked', false);
+                $('#responsavel_financeiro').val('');
+                $('#escola').val('');
+                $('#observacoes').val('');
+                $('#info_dependente').hide();
+            }
+            
+            // Função para mostrar mensagens
+            function mostrarMensagem(mensagem, tipo) {
+                // Remove mensagens anteriores
+                $('.alert-dismissible').remove();
+                
+                const alertClass = tipo === 'success' ? 'alert-success' : 'alert-danger';
+                const icon = tipo === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+                
+                const alertHtml = `
+                <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                    <i class="fas ${icon} me-2"></i>${mensagem}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                `;
+                
+                $('main .container').prepend(alertHtml);
+            }
+        });
+        
+        // Funções auxiliares globais
+        function obterTextoParentesco(parentesco) {
+            const parentescos = {
+                'filho': 'Filho(a)',
+                'irmao': 'Irmão(ã)',
+                'pai': 'Pai',
+                'mae': 'Mãe',
+                'conjuge': 'Cônjuge/Companheiro(a)',
+                'outro': 'Outro'
+            };
+            return parentescos[parentesco] || parentesco;
+        }
+        
+        function obterTextoEscolaridade(escolaridade) {
+            const escolaridades = {
+                'nenhuma': 'Nenhuma',
+                'fundamental_incompleto': 'Fundamental Incompleto',
+                'fundamental_completo': 'Fundamental Completo',
+                'medio_incompleto': 'Médio Incompleto',
+                'medio_completo': 'Médio Completo',
+                'superior_incompleto': 'Superior Incompleto',
+                'superior_completo': 'Superior Completo'
+            };
+            return escolaridades[escolaridade] || escolaridade;
+        }
+        
+        function obterTextoFrequentaEscola(frequenta) {
+            const opcoes = {
+                'sim': 'Sim',
+                'nao': 'Não',
+                'evasao': 'Evasão Escolar'
+            };
+            return opcoes[frequenta] || frequenta;
+        }
+        
+        // Função para remover familiar (disponível globalmente)
+        function removerFamiliar(id) {
+            if (confirm('Tem certeza que deseja remover este familiar?')) {
+                // Encontrar índice do familiar
+                const index = window.familiares.findIndex(f => f.id === id);
+                if (index !== -1) {
+                    window.familiares.splice(index, 1);
+                    // Atualizar a lista
+                    $(document).ready(function() {
+                        atualizarListaFamiliares();
+                    });
+                }
+            }
+        }
+    </script>
+{% endblock %}

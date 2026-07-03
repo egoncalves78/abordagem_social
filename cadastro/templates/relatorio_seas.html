@@ -1,0 +1,585 @@
+{% extends "base.html" %}
+{% block title %}Relatório Mensal - SEAS{% endblock %}
+
+{% block content %}
+
+<hr>
+
+<h3>Recursos Humanos – Abordagem Social – {{ mes }}/{{ ano }}</h3>
+
+<table>
+<thead>
+<tr>
+<th>Nome</th>
+<th>Cargo</th>
+<th>Qualificação</th>
+<th>C.H.S</th>
+<th>Observações</th>
+</tr>
+</thead>
+<tbody>
+{% for funcionario in recursos_humanos %}
+<tr>
+<td>{{ funcionario.nome }}</td>
+<td>{{ funcionario.cargo }}</td>
+<td>{{ funcionario.qualificacao }}</td>
+<td>{{ funcionario.chs }}</td>
+<td>{{ funcionario.obs }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="5">Nenhum registro de recurso humano neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+
+
+
+<h2>Bloco IV - Serviço Especializado em Abordagem Social</h2>
+
+<p><strong>( ) Não realizou oferta do serviço</strong></p>
+<p><strong>Mês de referência:</strong> {{ mes }}/{{ ano }}</p>
+
+<h3>K. Quantidade e perfil de pessoas abordadas</h3>
+
+<table>
+<thead>
+<tr>
+<th>Indicador</th>
+<th>Descrição</th>
+<th>Total</th>
+<th>Masculino 0-12</th>
+<th>Feminino 0-12</th>
+<th>Masculino 13-17</th>
+<th>Feminino 13-17</th>
+<th>Masculino 18-59</th>
+<th>Feminino 18-59</th>
+<th>Masculino 60+</th>
+<th>Feminino 60+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K.1</td>
+<td>Pessoas abordadas pelo SEAS no mês</td>
+<td>{{ total_k1 }}</td>
+<td>{{ masc_0a12 }}</td>
+<td>{{ fem_0a12 }}</td>
+<td>{{ masc_13a17 }}</td>
+<td>{{ fem_13a17 }}</td>
+<td>{{ masc_18a59 }}</td>
+<td>{{ fem_18a59 }}</td>
+<td>{{ masc_60 }}</td>
+<td>{{ fem_60 }}</td>
+</tr>
+</tbody>
+</table>
+
+<p><strong>Atenção:</strong> Cada pessoa deve ser contada apenas uma vez por mês, mesmo que tenha sido abordada várias vezes.</p>
+
+<h3>Situações identificadas (K.2 a K.6)</h3>
+
+<table>
+<thead>
+<tr>
+<th>Indicador</th>
+<th>Descrição</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>K.2</td><td>Trabalho infantil (até 15 anos)</td><td>{{ k2 }}</td></tr>
+<tr><td>K.3</td><td>Exploração sexual</td><td>{{ k3 }}</td></tr>
+<tr><td>K.4</td><td>Crianças/adolescentes usuários de drogas</td><td>{{ k4 }}</td></tr>
+<tr><td>K.5</td><td>Adultos usuários de drogas</td><td>{{ k5 }}</td></tr>
+<tr><td>K.6</td><td>Migrantes</td><td>{{ k6 }}</td></tr>
+</tbody>
+</table>
+
+<p>Os itens K.2 a K.6 identificam apenas alguns perfis das pessoas abordadas. Nem sempre a soma é igual ao total de K.1.</p>
+
+<h3>L. Volume de abordagens realizadas</h3>
+
+<table>
+<thead>
+<tr>
+<th>Indicador</th>
+<th>Descrição</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L.1</td>
+<td>Quantidade total de abordagens realizadas (número de pessoas x número de vezes abordadas)</td>
+<td>{{ l1 }}</td>
+</tr>
+</tbody>
+</table>
+
+<p>Quando a abordagem é feita a um grupo, cada pessoa do grupo é contada como uma abordagem.</p>
+
+<hr>
+
+<h3>Características detalhadas das pessoas abordadas</h3>
+
+<table>
+<thead>
+<tr>
+<th>Nome Completo</th>
+<th>Idade</th>
+<th>Sexo</th>
+<th>Motivo da Situação de Rua</th>
+<th>Cidade de Origem</th>
+<th>Uso de Álcool</th>
+<th>Uso de Drogas</th>
+<th>Tempo nas Ruas</th>
+<th>Possui Contato Familiar</th>
+<th>Bairro que Reside</th>
+<th>Deseja Acolhimento</th>
+</tr>
+</thead>
+<tbody>
+{% for pessoa in pessoas_mes %}
+<tr>
+<td>{{ pessoa.nome_completo }}</td>
+<td>{{ pessoa.data_nascimento|timesince:"today" }}</td>
+<td>{{ pessoa.sexo }}</td>
+<td>{{ pessoa.motivos_situacao_rua }}</td>
+<td>{{ pessoa.cidade_origem }}</td>
+<td>{% if pessoa.usa_alcool %}Sim{% else %}Não{% endif %}</td>
+<td>{% if pessoa.usa_drogas %}Sim{% else %}Não{% endif %}</td>
+<td>{{ pessoa.tempo_rua }}</td>
+<td>{% if pessoa.contato_familiar %}Sim{% else %}Não{% endif %}</td>
+<td>{{ pessoa.bairro_reside }}</td>
+<td>{% if pessoa.deseja_acolhimento %}Sim{% else %}Não{% endif %}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="11">Nenhuma pessoa cadastrada neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+<hr>
+
+<h3>Atendimentos Realizados no CREAS</h3>
+
+<table>
+<thead>
+<tr>
+<th>Nome Completo</th>
+<th>Data</th>
+<th>Orientação</th>
+<th>Café da Manhã</th>
+<th>Marmita</th>
+<th>Banho</th>
+<th>Roupas</th>
+<th>Chinelos</th>
+<th>Kit de Higiene Pessoal</th>
+<th>Acolhimento</th>
+<th>Compra Direta</th>
+<th>Prof. Resp.</th>
+<th>TOTAL</th>
+</tr>
+</thead>
+<tbody>
+{% for atendimento in atendimentos %}
+<tr>
+<td>{{ atendimento.pessoa.nome_completo }}</td>
+<td>{{ atendimento.data|date:"d/m/Y" }}</td>
+<td>{% if atendimento.orientacao %}Sim{% else %}Não{% endif %}</td>
+<td>{% if atendimento.cafe_manha %}Sim{% else %}Não{% endif %}</td>
+<td>{% if atendimento.marmita %}Sim{% else %}Não{% endif %}</td>
+<td>{% if atendimento.banho %}Sim{% else %}Não{% endif %}</td>
+<td>{% if atendimento.roupas %}Sim{% else %}Não{% endif %}</td>
+<td>{% if atendimento.chinelos %}Sim{% else %}Não{% endif %}</td>
+<td>{% if atendimento.kit_higiene %}Sim{% else %}Não{% endif %}</td>
+<td>{% if atendimento.acolhimento %}Sim{% else %}Não{% endif %}</td>
+<td>{% if atendimento.compra_direta %}Sim{% else %}Não{% endif %}</td>
+<td>{{ atendimento.profissional_responsavel }}</td>
+<td>{{ atendimento.total_servicos }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="13">Nenhum atendimento registrado neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+
+<hr>
+
+<h3>Participação da Equipe em Eventos, Capacitações e Reuniões de Conselhos Municipais</h3>
+
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Participantes</th>
+<th>Evento / Nome</th>
+<th>Horário</th>
+<th>Local</th>
+</tr>
+</thead>
+<tbody>
+{% for participacao in participacoes %}
+<tr>
+<td>{{ participacao.data|date:"d/m/Y" }}</td>
+<td>{{ participacao.participantes }}</td>
+<td>{{ participacao.nome_evento }}</td>
+<td>{{ participacao.horario }}</td>
+<td>{{ participacao.local }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="5">Nenhum evento registrado neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+
+<hr>
+
+<h3>Renda Per Capita das Pessoas Atendidas no Mês de Referência</h3>
+
+<table>
+<thead>
+<tr>
+<th>Letra Inicial do Nome</th>
+<th>Possui algum tipo de renda</th>
+<th>Valor</th>
+<th>Possui algum benefício eventual</th>
+<th>Possui vínculo empregatício</th>
+<th>Tipo de trabalho realizado</th>
+</tr>
+</thead>
+<tbody>
+{% for pessoa in pessoas_mes %}
+<tr>
+<td>{{ pessoa.nome_completo|slice:":1" }}</td>
+<td>{% if pessoa.possui_renda %}Sim{% else %}Não{% endif %}</td>
+<td>{{ pessoa.valor_renda|default:"-" }}</td>
+<td>{% if pessoa.beneficio_eventual %}Sim{% else %}Não{% endif %}</td>
+<td>{% if pessoa.vinculo_empregaticio %}Sim{% else %}Não{% endif %}</td>
+<td>{{ pessoa.tipo_trabalho|default:"-" }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="6">Nenhuma pessoa cadastrada neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+
+<hr>
+
+<h3>Contato com Familiares</h3>
+
+<!-- Resumo Total -->
+<table>
+<thead>
+<tr>
+<th>Total de famílias atendidas</th>
+<th>Total de visitas domiciliares</th>
+<th>Total de reuniões com familiares</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>{{ total_familias }}</td>
+<td>{{ total_visitas }}</td>
+<td>{{ total_reunioes }}</td>
+</tr>
+</tbody>
+</table>
+
+<!-- Detalhes Individuais -->
+<h4>Detalhes dos usuários atendidos</h4>
+<table>
+<thead>
+<tr>
+<th>Usuário</th>
+<th>Data</th>
+<th>Demanda</th>
+</tr>
+</thead>
+<tbody>
+{% for contato in contatos_familiares %}
+<tr>
+<td>{{ contato.usuario.nome_completo }}</td>
+<td>{{ contato.data|date:"d/m/Y" }}</td>
+<td>{{ contato.demanda }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="3">Nenhum atendimento familiar registrado neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+
+<hr>
+
+<h3>Encaminhamentos Realizados no Mês de Referência</h3>
+
+<table>
+<thead>
+<tr>
+<th>Nome Completo</th>
+<th>Serviços para os quais foi encaminhado</th>
+<th>Demanda</th>
+</tr>
+</thead>
+<tbody>
+{% for encaminhamento in encaminhamentos %}
+<tr>
+<td>{{ encaminhamento.pessoa.nome_completo }}</td>
+<td>{{ encaminhamento.servicos }}</td>
+<td>{{ encaminhamento.demanda }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="3">Nenhum encaminhamento registrado neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+<hr>
+
+<h3>Contatos / Estudo de Caso com a Rede Socioassistencial</h3>
+
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Participantes</th>
+<th>Evento</th>
+<th>Horário</th>
+<th>Local</th>
+</tr>
+</thead>
+<tbody>
+{% for contato_rede in contatos_rede %}
+<tr>
+<td>{{ contato_rede.data|date:"d/m/Y" }}</td>
+<td>{{ contato_rede.participantes }}</td>
+<td>{{ contato_rede.evento }}</td>
+<td>{{ contato_rede.horario }}</td>
+<td>{{ contato_rede.local }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="5">Nenhum contato ou estudo de caso registrado neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+
+<hr>
+
+<h3>Abordagens Realizadas</h3>
+
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Horário</th>
+<th>Profissionais Envolvidos</th>
+<th>Locais Percorridos</th>
+<th>Nº de Pessoas Atendidas</th>
+<th>Demandas Geradas</th>
+</tr>
+</thead>
+<tbody>
+{% for abordagem in abordagens %}
+<tr>
+<td>{{ abordagem.data|date:"d/m/Y" }}</td>
+<td>{{ abordagem.horario }}</td>
+<td>{{ abordagem.profissionais }}</td>
+<td>{{ abordagem.locais }}</td>
+<td>{{ abordagem.numero_pessoas }}</td>
+<td>{{ abordagem.demandas }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="6">Nenhuma abordagem registrada neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+
+<hr>
+
+<h3>Busca Ativa</h3>
+
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Horário</th>
+<th>Profissionais Envolvidos</th>
+<th>Locais Percorridos</th>
+<th>Nº de Pessoas Atendidas</th>
+<th>Demandas Geradas</th>
+</tr>
+</thead>
+<tbody>
+{% for busca in buscas_ativas %}
+<tr>
+<td>{{ busca.data|date:"d/m/Y" }}</td>
+<td>{{ busca.horario }}</td>
+<td>{{ busca.profissionais }}</td>
+<td>{{ busca.locais }}</td>
+<td>{{ busca.numero_pessoas }}</td>
+<td>{{ busca.demandas }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="6">Nenhuma busca ativa registrada neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+
+<hr>
+
+<h3>Reuniões de Avaliação e Monitoramento com a Gestão</h3>
+
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Participantes</th>
+<th>Evento</th>
+<th>Horário</th>
+<th>Local</th>
+</tr>
+</thead>
+<tbody>
+{% for reuniao in reunioes_gestao %}
+<tr>
+<td>{{ reuniao.data|date:"d/m/Y" }}</td>
+<td>{{ reuniao.participantes }}</td>
+<td>{{ reuniao.evento }}</td>
+<td>{{ reuniao.horario }}</td>
+<td>{{ reuniao.local }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="5">Nenhuma reunião registrada neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+
+<hr>
+
+<h3>Reuniões de Avaliação e Monitoramento Internas da Equipe SEAS / SEAS e Coordenação</h3>
+
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Participantes</th>
+<th>Evento</th>
+<th>Horário</th>
+<th>Local</th>
+</tr>
+</thead>
+<tbody>
+{% for reuniao in reunioes_equipe %}
+<tr>
+<td>{{ reuniao.data|date:"d/m/Y" }}</td>
+<td>{{ reuniao.participantes }}</td>
+<td>{{ reuniao.evento }}</td>
+<td>{{ reuniao.horario }}</td>
+<td>{{ reuniao.local }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="5">Nenhuma reunião interna registrada neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+
+<hr>
+
+<h3>Demandas do Judiciário</h3>
+
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Origem</th>
+<th>Processo</th>
+<th>Demanda</th>
+</tr>
+</thead>
+<tbody>
+{% for demanda in demandas_judiciario %}
+<tr>
+<td>{{ demanda.data|date:"d/m/Y" }}</td>
+<td>{{ demanda.origem }}</td>
+<td>{{ demanda.processo }}</td>
+<td>{{ demanda.demanda }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="4">Nenhuma demanda do Judiciário registrada neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+
+<hr>
+
+<h3>Eventos e Campanhas Realizadas no Mês de Referência</h3>
+
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Horário</th>
+<th>Local</th>
+<th>Tema</th>
+<th>Nº de Participantes</th>
+<th>Profissionais Envolvidos</th>
+</tr>
+</thead>
+<tbody>
+{% for evento in eventos_campanhas %}
+<tr>
+<td>{{ evento.data|date:"d/m/Y" }}</td>
+<td>{{ evento.horario }}</td>
+<td>{{ evento.local }}</td>
+<td>{{ evento.tema }}</td>
+<td>{{ evento.numero_participantes }}</td>
+<td>{{ evento.profissionais }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="6">Nenhum evento ou campanha registrada neste mês.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+
+
+{% endblock %}

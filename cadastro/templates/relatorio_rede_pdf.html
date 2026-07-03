@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório de Rede - Abordagem Social</title>
+    <style>
+        /* ===== RESET E CONFIGURAÇÕES GERAIS ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 12px;
+            color: #333333;
+            line-height: 1.5;
+            margin: 0;
+            padding: 15px;
+            background-color: #ffffff;
+        }
+        
+        /* ===== TIPOGRAFIA ===== */
+        h1, h2, h3 {
+            color: #1a237e;
+            font-weight: 700;
+        }
+        
+        h1 {
+            font-size: 22px;
+            margin-bottom: 10px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        h2 {
+            font-size: 18px;
+            margin: 25px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 3px solid #1a237e;
+            position: relative;
+        }
+        
+        h2:after {
+            content: "";
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 80px;
+            height: 3px;
+            background: #ff9800;
+        }
+        
+        h3 {
+            font-size: 15px;
+            margin: 18px 0 10px 0;
+            color: #303f9f;
+            padding-left: 10px;
+            border-left: 4px solid #ff9800;
+        }
+        
+        /* ===== CABEÇALHO ===== */
+        .header {
+            border-bottom: 4px double #1a237e;
+            padding: 20px 0;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8eaf6 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #1a237e, #ff9800, #1a237e);
+        }
+        
+        .institution-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a237e;
+            text-align: center;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        
+        .institution-detail {
+            font-size: 13px;
+            color: #5c6bc0;
+            text-align: center;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        
+        .report-info {
+            text-align: center;
+            background: linear-gradient(135deg, #1a237e 0%, #303f9f 100%);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .report-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .report-period {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        /* ===== RESUMO ESTATÍSTICO ===== */
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            margin: 25px 0;
+            gap: 15px;
+        }
+        
+        .stat-card {
+            flex: 1;
+            background: linear-gradient(135deg, #e8eaf6 0%, #f8f9fa 100%);
+            border: 1px solid #c5cae9;
+            border-radius: 10px;
+            padding: 20px 15px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #1a237e, #ff9800);
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a237e;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666666;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        /* ===== LAYOUT PRINCIPAL ===== */
+        .main-container {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .sidebar {
+            width: 280px;
+            flex-shrink: 0;
+        }
+        
+        .content {
+            flex: 1;
+        }
+        
+        /* ===== SEÇÕES DE INFORMAÇÕES ===== */
+        .info-section {
+            background: linear-gradient(to bottom, #ffffff, #f8f9fa);
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        
+        .info-section:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, #1a237e, #ff9800);
+            border-radius: 10px 0 0 10px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 12px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 10px 0;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #1a237e;
+            min-width: 130px;
+        }
+        
+        .info-value {
+            color: #333333;
+            text-align: right;
+            flex: 1;
+            margin-left: 10px;
+            word-break: break-word;
+        }
+        
+        /* ===== LISTA DE PESSOAS ===== */
+        .people-list {
+            margin-top: 25px;
+        }
+        
+        .person-item {
+            background: linear-gradient(to bottom, #ffffff, #fafafa);
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            page-break-after: always;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .person-item:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #1a237e, #ff9800);
+        }
+        
+        .person-item:last-child {
+            page-break-after: auto;
+        }
+        
+        .person-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e8eaf6;
+        }
+        
+        .person-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a237e;
+        }
+        
+        .person-meta {
+            font-size: 12px;
+            color: #666666;
+            background: #e8eaf6;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        .person-content {
+            display: flex;
+            gap: 25px;
+            align-items: flex-start;
+        }
+        
+.person-photo-section {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    margin: 1.5rem 0;
+}
+
+.person-photo-wrapper {
+    width: 160px; /* Foto proporcional e elegante */
+    height: 200px;
+    border: 2px solid #1e3a8a; /* Azul institucional */
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    background-color: #f9fafb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.person-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Preenche totalmente sem distorcer */
+    display: block;
+}
+
+/* Placeholder estilizado para manter proporção */
+.photo-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    background-color: #f3f4f6;
+}
+
+.placeholder-icon {
+    font-size: 2rem;
+    margin-bottom: 0.3rem;
+}
+
+.placeholder-text {
+    font-size: 0.85rem;
+    color: #9ca3af;
+}
+
+        
+        .person-details {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+        
+        .detail-item {
+            padding: 8px 0;
+            border-bottom: 1px dashed #f0f0f0;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #5c6bc0;
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+        
+        .detail-value {
+            color: #333333;
+            font-size: 13px;
+        }
+        
+        /* ===== BADGES E STATUS ===== */
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge-success {
+            background: linear-gradient(135deg, #e8f5e8, #c8e6c9);
+            color: #2e7d32;
+            border: 1px solid #2e7d32;
+        }
+        
+        .badge-warning {
+            background: linear-gradient(135deg, #fff3e0, #ffcc80);
+            color: #ef6c00;
+            border: 1px solid #ef6c00;
+        }
+        
+        .badge-info {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            color: #1a237e;
+            border: 1px solid #1a237e;
+        }
+        
+        .badge-secondary {
+            background: linear-gradient(135deg, #f5f5f5, #e0e0e0);
+            color: #666666;
+            border: 1px solid #cccccc;
+        }
+        
+        /* ===== OBSERVAÇÕES ===== */
+        .observations {
+            background: linear-gradient(135deg, #fffde7, #fff9c4);
+            border: 1px solid #fff59d;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            grid-column: 1 / -1;
+            position: relative;
+        }
+        
+        .observations:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: #ff9800;
+            border-radius: 8px 0 0 8px;
+        }
+        
+        .observations-label {
+            font-weight: 700;
+            color: #f57f17;
+            margin-bottom: 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+        }
+        
+        .observations-label:before {
+            content: "📝";
+            margin-right: 8px;
+            font-size: 14px;
+        }
+        
+        .observations-content {
+            color: #333333;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        
+        /* ===== RODAPÉ ===== */
+        .footer {
+            margin-top: 35px;
+            padding: 18px 0;
+            border-top: 2px solid #e0e0e0;
+            text-align: center;
+            font-size: 11px;
+            color: #666666;
+            background: linear-gradient(135deg, #f8f9fa, #e8eaf6);
+            border-radius: 0 0 8px 8px;
+        }
+        
+        /* ===== RESPONSIVIDADE ===== */
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .stats-container {
+                flex-direction: column;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .person-content {
+                flex-direction: column;
+            }
+            
+            .person-photo-section {
+                width: 100%;
+                text-align: center;
+            }
+        }
+        
+        /* ===== UTILITÁRIOS ===== */
+        .text-center {
+            text-align: center;
+        }
+        
+        .text-right {
+            text-align: right;
+        }
+        
+        .mb-10 {
+            margin-bottom: 10px;
+        }
+        
+        .mt-15 {
+            margin-top: 15px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .full-width {
+            width: 100%;
+        }
+        
+        .scrollable {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e0e0e0, transparent);
+            margin: 15px 0;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        /* ===== QUEBRA DE PÁGINA PARA IMPRESSÃO ===== */
+        @media print {
+            body {
+                padding: 0;
+                margin: 0;
+                font-size: 11px;
+                background: white;
+            }
+            
+            .person-item {
+                page-break-after: always;
+                margin-bottom: 0;
+                box-shadow: none;
+                border: 1px solid #ddd;
+                padding: 15px;
+            }
+            
+            .person-item:last-child {
+                page-break-after: auto;
+            }
+            
+            .header, .stats-container, .sidebar, .footer {
+                display: none;
+            }
+            
+            .content {
+                width: 100%;
+            }
+            
+            .person-header {
+                background-color: #f8f9fa;
+                padding: 10px;
+                margin-bottom: 15px;
+            }
+            
+            h2 {
+                display: none;
+            }
+            
+            .person-photo {
+                width: 100px;
+                height: 125px;
+            }
+            
+            .page-break {
+                page-break-before: always;
+            }
+            
+            @page {
+                margin: 1.5cm;
+                size: A4;
+            }
+        }
+        
+        /* ===== DECORAÇÕES ADICIONAIS ===== */
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 80px;
+            color: rgba(26, 35, 126, 0.03);
+            z-index: -1;
+            font-weight: 700;
+            pointer-events: none;
+            user-select: none;
+        }
+        
+        .corner-ribbon {
+            position: absolute;
+            top: 15px;
+            right: -35px;
+            background: linear-gradient(135deg, #1a237e, #303f9f);
+            color: white;
+            padding: 8px 40px;
+            transform: rotate(45deg);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- MARCA D'ÁGUA -->
+<!-- MARCA D'ÁGUA -->
+<div class="watermark">CONFIDENCIAL</div>
+
+<!-- =================== CABEÇALHO PRINCIPAL =================== -->
+<header class="report-header">
+    <div class="ribbon">Relatório Oficial</div>
+
+    <div class="header-content">
+        <h1 class="institution-name">Secretaria Municipal de Assistência Social</h1>
+        <h2 class="institution-program">Serviço Especializado em Abordagem Social</h2>
+
+        <div class="report-metadata">
+            <h3 class="report-title">Relatório Consolidado de Atendimentos</h3>
+            <p class="report-period">
+                <strong>Período:</strong>
+                {% if data_inicio and data_fim %}
+                    {{ data_inicio }} &nbsp;–&nbsp; {{ data_fim }}
+                {% else %}
+                    <em>Período não especificado</em>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</header>
+
+    
+    <!-- RESUMO ESTATÍSTICO -->
+    <h2>Resumo Estatístico</h2>
+    <div class="stats-container">
+        <div class="stat-card">
+            <span class="stat-value">{{ total_pessoas|default:"0" }}</span>
+            <span class="stat-label">Total de Pessoas Atendidas</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ total_sarandi|default:"0" }}</span>
+            <span class="stat-label">Pessoas em Sarandi</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ total_maringa|default:"0" }}</span>
+            <span class="stat-label">Pessoas em Maringá</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ percentual_atendidas|default:"0" }}%</span>
+            <span class="stat-label">Taxa de Atendimento</span>
+        </div>
+    </div>
+    
+    <!-- LAYOUT PRINCIPAL -->
+    <div class="main-container">
+        <!-- SIDEBAR COM INFORMAÇÕES GERAIS -->
+        <div class="sidebar">
+            <div class="info-section">
+                <h3>Informações do Relatório</h3>
+                <div class="info-item">
+                    <span class="info-label">Data de Geração:</span>
+                    <span class="info-value">{{ hoje|default:"Data não disponível" }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Período Analisado:</span>
+                    <span class="info-value">
+                        {% if data_inicio and data_fim %}
+                            {{ data_inicio }} a {{ data_fim }}
+                        {% else %}
+                            Período não especificado
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Total de Registros:</span>
+                    <span class="info-value">{{ total_pessoas|default:"0" }} pessoas</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Duração do Período:</span>
+                    <span class="info-value">{{ dias_periodo|default:"0" }} dias</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Responsável:</span>
+                    <span class="info-value">Equipe de Abordagem Social</span>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3>Distribuição por Cidade</h3>
+                <div class="info-item">
+                    <span class="info-label">Sarandi:</span>
+                    <span class="info-value">{{ total_sarandi|default:"0" }} ({{ percentual_sarandi|default:"0" }}%)</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Maringá:</span>
+                    <span class="info-value">{{ total_maringa|default:"0" }} ({{ percentual_maringa|default:"0" }}%)</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Outras Cidades:</span>
+                    <span class="info-value">{{ total_outras|default:"0" }} ({{ percentual_outras|default:"0" }}%)</span>
+                </div>
+                <div class="divider"></div>
+                <div class="info-item">
+                    <span class="info-label">Homens:</span>
+                    <span class="info-value">{{ total_homens|default:"0" }} ({{ percentual_homens|default:"0" }}%)</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Mulheres:</span>
+                    <span class="info-value">{{ total_mulheres|default:"0" }} ({{ percentual_mulheres|default:"0" }}%)</span>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3>Indicadores de Situação</h3>
+                <div class="info-item">
+                    <span class="info-label">Com documentação:</span>
+                    <span class="info-value">{{ com_documentacao|default:"0" }}%</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Contato familiar:</span>
+                    <span class="info-value">{{ contato_familiar|default:"0" }}%</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Encaminhados:</span>
+                    <span class="info-value">{{ total_encaminhados|default:"0" }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CONTEÚDO PRINCIPAL -->
+        <div class="content">
+            <!-- LISTA DETALHADA DE PESSOAS -->
+            <h2>Registros Detalhados de Atendimento</h2>
+            <div class="people-list">
+                {% if pessoas %}
+                    {% for pessoa in pessoas %}
+                    <div class="person-item">
+                        <div class="person-header">
+                            <div class="person-name">
+                                {{ pessoa.nome_completo|default:"Nome não informado" }}
+                                {% if pessoa.apelido %}
+                                <span style="font-weight: normal; color: #666;">({{ pessoa.apelido }})</span>
+                                {% endif %}
+                            </div>
+                            <div class="person-meta">
+                                Registro #{{ forloop.counter }} • {{ pessoa.data_registro|date:"d/m/Y"|default:"Data não informada" }}
+                            </div>
+                        </div>
+                        
+                        <div class="person-content">
+                            <!-- SEÇÃO DA FOTO -->
+                            <div class="person-photo-section">
+                                <div class="person-photo">
+                                    {% if pessoa.foto %}
+                                    <img src="{{ pessoa.foto.url }}" alt="Foto de {{ pessoa.nome_completo|default:'Pessoa' }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 5px;">
+                                    {% else %}
+                                    <div class="photo-placeholder">
+                                        <div>📷</div>
+                                        Foto não disponível
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <!-- DETALHES DA PESSOA -->
+                            <div class="person-details">
+                                <div class="detail-item">
+                                    <div class="detail-label">Data de Nascimento</div>
+                                    <div class="detail-value">
+                                        {% if pessoa.data_nascimento %}
+                                            {{ pessoa.data_nascimento|date:"d/m/Y" }} ({{ pessoa.calcular_idade|default:"N/A" }} anos)
+                                        {% else %}
+                                            <span style="color: #999; font-style: italic;">Não informada</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+
+                                <div class="detail-item">
+                                    <div class="detail-label">Sexo</div>
+                                    <div class="detail-value">
+                                        {% if pessoa.sexo %}
+                                            {{ pessoa.get_sexo_display|default:pessoa.sexo }}
+                                        {% else %}
+                                            <span style="color: #999; font-style: italic;">Não informado</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <div class="detail-label">Cidade de Origem</div>
+                                    <div class="detail-value">{{ pessoa.cidade_origem|default:"Não informada"|title }}</div>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <div class="detail-label">CPF</div>
+                                    <div class="detail-value">
+                                        {% if pessoa.cpf %}
+                                            {{ pessoa.cpf }}
+                                        {% else %}
+                                            <span style="color: #999; font-style: italic;">Não informado</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <div class="detail-label">Escolaridade</div>
+                                    <div class="detail-value">
+                                        {% if pessoa.escolaridade %}
+                                            {{ pessoa.get_escolaridade_display|default:pessoa.escolaridade }}
+                                        {% else %}
+                                            <span style="color: #999; font-style: italic;">Não informada</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <div class="detail-label">Estado Civil</div>
+                                    <div class="detail-value">
+                                        {% if pessoa.estado_civil %}
+                                            {{ pessoa.get_estado_civil_display|default:pessoa.estado_civil }}
+                                        {% else %}
+                                            <span style="color: #999; font-style: italic;">Não informado</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <div class="detail-label">Motivo da Situação</div>
+                                    <div class="detail-value">
+                                        {% if pessoa.motivos_situacao_rua %}
+                                            {{ pessoa.get_motivos_situacao_rua_display|default:pessoa.motivos_situacao_rua }}
+                                        {% else %}
+                                            <span style="color: #999; font-style: italic;">Não informado</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <div class="detail-label">Tempo em Situação de Rua</div>
+                                    <div class="detail-value">
+                                        {% if pessoa.tempo_situacao_rua %}
+                                            {{ pessoa.tempo_situacao_rua }}
+                                        {% else %}
+                                            <span style="color: #999; font-style: italic;">Não informado</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <div class="detail-label">Profissão/Ocupação</div>
+                                    <div class="detail-value">
+                                        {% if pessoa.profissao %}
+                                            {{ pessoa.profissao }}
+                                        {% else %}
+                                            <span style="color: #999; font-style: italic;">Não informada</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <div class="detail-label">Renda Mensal</div>
+                                    <div class="detail-value">
+                                        {% if pessoa.renda_mensal %}
+                                            R$ {{ pessoa.renda_mensal }}
+                                        {% else %}
+                                            <span style="color: #999; font-style: italic;">Não informada</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <div class="detail-label">Benefícios Recebidos</div>
+                                    <div class="detail-value">
+                                        {% if pessoa.beneficios %}
+                                            {{ pessoa.beneficios }}
+                                        {% else %}
+                                            <span style="color: #999; font-style: italic;">Nenhum</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <!-- CONTATO FAMILIAR -->
+                                {% if pessoa.contato_familiar_nome or pessoa.contato_familiar %}
+                                <div class="detail-item full-width">
+                                    <div class="detail-label">Contato Familiar</div>
+                                    <div class="detail-value">
+                                        {% if pessoa.contato_familiar_nome %}
+                                            {{ pessoa.contato_familiar_nome }}
+                                            {% if pessoa.contato_familiar %} - {{ pessoa.contato_familiar }}{% endif %}
+                                        {% else %}
+                                            {{ pessoa.contato_familiar|default:"" }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                <!-- TRAÇOS FÍSICOS -->
+                                {% if pessoa.tracos_fisicos %}
+                                <div class="detail-item full-width">
+                                    <div class="detail-label">Traços Físicos</div>
+                                    <div class="detail-value">{{ pessoa.tracos_fisicos }}</div>
+                                </div>
+                                {% endif %}
+                                
+                                <!-- LOCAL FREQUENTADO -->
+                                {% if pessoa.local_frequentado %}
+                                <div class="detail-item full-width">
+                                    <div class="detail-label">Local Frequentado</div>
+                                    <div class="detail-value">{{ pessoa.local_frequentado }}</div>
+                                </div>
+                                {% endif %}
+                                
+                                <!-- ENCAMINHAMENTOS -->
+                                {% if pessoa.encaminhamentos %}
+                                <div class="detail-item full-width">
+                                    <div class="detail-label">Encaminhamentos</div>
+                                    <div class="detail-value">{{ pessoa.encaminhamentos }}</div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- OBSERVAÇÕES -->
+                        {% if pessoa.observacoes %}
+                        <div class="observations">
+                            <div class="observations-label">Observações</div>
+                            <div class="observations-content">{{ pessoa.observacoes }}</div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- RODAPÉ DA PÁGINA DA PESSOA -->
+                        <div class="footer" style="margin-top: 20px;">
+                            Relatório Individual - {{ pessoa.nome_completo|default:"Pessoa" }} | Gerado em {{ hoje|default:"Data não disponível" }}<br>
+                            Página {{ forloop.counter }} de {{ pessoas|length }} | Protocolo: {{ pessoa.protocolo|default:"N/A" }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <h3>Nenhum registro encontrado</h3>
+                        <p>Não há pessoas cadastradas para o período selecionado.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- RODAPÉ GERAL -->
+    <div class="footer">
+        Relatório gerado em {{ hoje|default:"Data não disponível" }} - Sistema de Abordagem Social | Secretaria de Assistência Social<br>
+        Total de {{ total_pessoas|default:"0" }} registros processados | 
+        Período: {% if data_inicio and data_fim %}{{ data_inicio }} a {{ data_fim }}{% else %}Período não especificado{% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,781 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Registrar Novo Cadastro{% endblock %}
+
+{% block content %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serviço Especializado em Abordagem Social</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --seas-primary: #005b96;
+            --seas-primary-dark: #004d80;
+            --seas-secondary: #337ab7;
+            --seas-accent: #4da6ff;
+            --seas-light: #e7f3ff;
+            --seas-light-bg: #f8f9fa;
+            --seas-dark: #343a40;
+            --seas-success: #28a745;
+            --seas-warning: #ffc107;
+            --seas-danger: #dc3545;
+            --border-radius: 12px;
+            --border-radius-sm: 8px;
+            --shadow-sm: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-md: 0 6px 15px rgba(0,0,0,0.12);
+            --transition: all 0.2s ease-in-out;
+        }
+
+        body {
+            background-color: var(--seas-light-bg);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            color: var(--seas-dark);
+            padding-bottom: 2rem;
+        }
+
+        .seas-header {
+            background: linear-gradient(135deg, var(--seas-primary), var(--seas-secondary));
+            padding: 2.5rem 1rem;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            margin-bottom: 2rem;
+            color: white;
+        }
+
+        .seas-header h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .seas-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+
+        .form-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .form-card {
+            background: white;
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        .form-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            background-color: var(--seas-primary);
+            color: white;
+            font-weight: 600;
+            border-radius: var(--border-radius) var(--border-radius) 0 0 !important;
+            padding: 1.25rem 1.5rem;
+        }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        .section-header {
+            background-color: var(--seas-light);
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+            border-radius: var(--border-radius-sm);
+        }
+
+        .section-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--seas-primary);
+            margin: 0;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--seas-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .required::after {
+            content: " *";
+            color: var(--seas-danger);
+        }
+
+        .form-control, .form-select, textarea {
+            border-radius: var(--border-radius-sm);
+            padding: 0.75rem 1rem;
+            border: 1px solid #ced4da;
+            width: 100%;
+            margin-bottom: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus, .form-select:focus, textarea:focus {
+            border-color: var(--seas-accent);
+            box-shadow: 0 0 0 0.25rem rgba(77,166,255,0.25);
+        }
+
+        .form-check {
+            margin-bottom: 0.75rem;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--seas-primary);
+            border-color: var(--seas-primary);
+        }
+
+        .btn-seas-primary {
+            background-color: var(--seas-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: var(--border-radius-sm);
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-seas-primary:hover {
+            background-color: var(--seas-primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-seas-outline {
+            background-color: transparent;
+            color: var(--seas-primary);
+            border: 2px solid var(--seas-primary);
+            padding: 0.7rem 1.5rem;
+        }
+
+        .btn-seas-outline:hover {
+            background-color: var(--seas-light);
+        }
+
+        .progress-container {
+            margin-bottom: 2rem;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+        }
+
+        .progress-bar {
+            background-color: var(--seas-primary);
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .step {
+            text-align: center;
+            flex: 1;
+            position: relative;
+        }
+
+        .step:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            width: 100%;
+            height: 2px;
+            background-color: #e9ecef;
+            z-index: 1;
+        }
+
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step.active .step-number {
+            background-color: var(--seas-primary);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background-color: var(--seas-success);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        .image-preview-container {
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: var(--border-radius-sm);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .alert-custom {
+            border-radius: var(--border-radius-sm);
+            border-left: 4px solid;
+        }
+
+        .alert-info {
+            border-left-color: var(--seas-accent);
+        }
+
+        .alert-danger {
+            border-left-color: var(--seas-danger);
+        }
+
+        @media (max-width: 768px) {
+            .btn-seas-primary, .btn-seas-outline {
+                width: 100%;
+                margin-bottom: 0.5rem;
+            }
+            
+            .navigation-buttons {
+                flex-direction: column;
+            }
+            
+            .step-label {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+
+    <div class="container" style="background-color: #0d6efd1a;">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle p-2 me-3" style="background-color: #0d6efd1a;">
+                    <i class="fas fa-hands-helping text-primary fs-4"></i>
+                </div>
+            <div>
+                
+                <h1 class="h3 mb-0 fw-bold text-dark" >Sistema SEAS</h1>
+                <p class="mb-0 text-muted">Gestão e Acompanhamento de Pessoas em Situação de Rua</p>
+            </div>
+
+            </div>
+            <div class="px-3 py-1 rounded-pill" style="background-color: rgba(13, 110, 253, 0.1);">
+                <i class="fas fa-user me-2 text-primary"></i>
+                Usuário: <strong class="text-dark">{{ user}}</strong>
+            </div>
+
+        </div>
+    </div>
+</head>
+<body>
+
+
+    <div class="container form-container">
+        <div class="form-card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h2 class="h5 mb-0">
+                        <i class="fas fa-user-plus me-2"></i>Cadastro de Novo Usuário
+                    </h2>
+                    <span class="badge bg-light text-dark">Formulário Social</span>
+                </div>
+            </div>
+            
+            <div class="card-body bg-light">
+                <div class="alert alert-info alert-custom">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Preencha todos os campos obrigatórios (*) para registrar um novo cadastro social.
+                </div>
+                
+                <!-- Progress Indicator -->
+                <div class="progress-container">
+                    <div class="step-indicator">
+                        <div class="step active" data-step="1">
+                            <div class="step-number">1</div>
+                            <div class="step-label">Identificação</div>
+                        </div>
+                        <div class="step" data-step="2">
+                            <div class="step-number">2</div>
+                            <div class="step-label">Situação</div>
+                        </div>
+                        <div class="step" data-step="3">
+                            <div class="step-number">3</div>
+                            <div class="step-label">Condições</div>
+                        </div>
+                        <div class="step" data-step="4">
+                            <div class="step-number">4</div>
+                            <div class="step-label">Apoio</div>
+                        </div>
+                        <div class="step" data-step="5">
+                            <div class="step-number">5</div>
+                            <div class="step-label">Complementos</div>
+                        </div>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" style="width: 20%" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+
+                <form id="userForm" action="" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- Mensagens -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-info{% endif %} alert-dismissible fade show alert-custom">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Seção 1: Identificação Pessoal -->
+                    <div class="form-section active" id="section-1">
+                        <div class="section-header">
+                            <h3><i class="fas fa-user me-2"></i>Identificação Pessoal</h3>
+                        </div>
+                        
+                        <div class="row g-3">
+
+                            <div class="col-md-12">
+                                <label for="foto" class="form-label">Foto</label>
+                                <input type="file" id="foto" name="foto" class="form-control" accept="image/*" onchange="previewImage(event)">
+                                <div class="image-preview-container">
+                                    <img id="fotoPreview" src="#" alt="Preview da Foto" class="image-preview d-none">
+                                </div>
+                            </div>
+
+
+                            <div class="col-md-6">
+                                <label for="nome_completo" class="form-label required">Nome completo</label>
+                                <input type="text" id="nome_completo" name="nome_completo" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="apelido" class="form-label">Apelido ou nome social</label>
+                                <input type="text" id="apelido" name="apelido" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="sexo" class="form-label">Sexo</label>
+                                <select id="sexo" name="sexo" class="form-select">
+                                    <option value="">Selecione</option>
+                                    <option value="MASCULINO">Masculino</option>
+                                    <option value="FEMININO">Feminino</option>
+                                    <option value="OUTRO">Outro</option>
+                                    <option value="NAO_INFORMADO">Não Informado</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="data_nascimento" class="form-label required">Data de nascimento</label>
+                                <input type="date" id="data_nascimento" name="data_nascimento" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="cpf" class="form-label required">CPF</label>
+                                <input type="text" id="cpf" name="cpf" class="form-control" maxlength="14" placeholder="000.000.000-00"
+                                       oninput="formatCPF(this)" onblur="validateCPF(this)" required>
+                                <div id="cpfError" class="invalid-feedback" style="display: none;">CPF inválido!</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="nis" class="form-label">NIS</label>
+                                <input type="text" id="nis" name="nis" class="form-control">
+                            </div>
+                            <div class="col-md-12">
+                                <label for="tracos_fisicos" class="form-label">Traços físicos</label>
+                                <textarea id="tracos_fisicos" name="tracos_fisicos" class="form-control" rows="3" placeholder="Ex.: tatuagem no braço, cicatriz na testa..."></textarea>
+                            </div>
+
+                        </div>
+                        
+                        <div class="navigation-buttons">
+                            <div></div> <!-- Empty div for spacing -->
+                            <button type="button" class="btn btn-seas-primary next-section" data-next="2">Próximo <i class="fas fa-arrow-right ms-1"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Seção 2: Situação de Rua e Motivação -->
+                    <div class="form-section" id="section-2">
+                        <div class="section-header">
+                            <h3><i class="fas fa-home me-2"></i>Situação de Rua e Motivação</h3>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="tempo_rua" class="form-label">Tempo em situação de rua</label>
+                                <select id="tempo_rua" name="tempo_rua" class="form-select">
+                                    <option value="">Selecione</option>
+                                    <option value="0_1_ano">0 a 1 ano</option>
+                                    <option value="1_3_anos">1 a 3 anos</option>
+                                    <option value="3_5_anos">3 a 5 anos</option>
+                                    <option value="5_10_anos">5 a 10 anos</option>
+                                    <option value="mais_de_10_anos">Mais de 10 anos</option>
+                                    <option value="nao_informado">Não informado</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="motivos_situacao_rua" class="form-label required">Motivo da situação de rua</label>
+                                <select id="motivos_situacao_rua" name="motivos_situacao_rua" class="form-select" required>
+                                    <option value="">Selecione</option>
+                                    <optgroup label="Vulnerabilidade socioeconômica">
+                                        <option value="DESEMPREGO">Desemprego e dificuldades financeiras</option>
+                                        <option value="POBREZA_EXTREMA">Pobreza extrema</option>
+                                        <option value="TRABALHO_INFORMAL">Trabalho informal</option>
+                                        <option value="FALTA_HABITACAO">Falta de moradia adequada</option>
+                                        <option value="DESASTRES_DESPEJO">Desastres ou despejo</option>
+                                    </optgroup>
+                                    <optgroup label="Vulnerabilidades familiares">
+                                        <option value="CONFLITOS_FAMILIARES">Conflitos familiares</option>
+                                        <option value="VIOLENCIA_DOMESTICA">Violência doméstica</option>
+                                        <option value="LGBTFOBIA">Rejeição por identidade sexual</option>
+                                        <option value="REJEICAO_FAMILIAR">Abandono familiar</option>
+                                    </optgroup>
+                                    <optgroup label="Saúde e deficiências">
+                                        <option value="DOENCA_FISICA">Saúde física precária</option>
+                                        <option value="DOENCA_MENTAL">Transtornos mentais</option>
+                                        <option value="DEFICIENCIA">Pessoa com deficiência</option>
+                                        <option value="DEPENDENCIA_QUIMICA">Dependência química</option>
+                                    </optgroup>
+                                    <optgroup label="Sociojurídico">
+                                        <option value="EGRESSO_PRISIONAL">Egresso prisional</option>
+                                        <option value="EGRESSO_ABRIGO">Egresso de abrigo</option>
+                                        <option value="CRIMINALIDADE">Histórico criminal</option>
+                                    </optgroup>
+                                    <optgroup label="Outros">
+                                        <option value="OUTROS">Outros motivos</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="cidade_origem" class="form-label">Cidade de origem</label>
+                                <input type="text" id="cidade_origem" name="cidade_origem" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <div class="navigation-buttons">
+                            <button type="button" class="btn btn-seas-outline prev-section" data-prev="1"><i class="fas fa-arrow-left me-1"></i> Anterior</button>
+                            <button type="button" class="btn btn-seas-primary next-section" data-next="3">Próximo <i class="fas fa-arrow-right ms-1"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Seção 3: Condições e Acolhimento -->
+                    <div class="form-section" id="section-3">
+                        <div class="section-header">
+                            <h3><i class="fas fa-heartbeat me-2"></i>Condições e acolhimento</h3>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input type="checkbox" id="uso_alcool" name="uso_alcool" class="form-check-input">
+                                    <label for="uso_alcool" class="form-check-label">Uso de álcool</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input type="checkbox" id="uso_drogas" name="uso_drogas" class="form-check-input">
+                                    <label for="uso_drogas" class="form-check-label">Uso de drogas ilícitas</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input type="checkbox" id="deseja_acolhimento" name="deseja_acolhimento" class="form-check-input">
+                                    <label for="deseja_acolhimento" class="form-check-label">Deseja acolhimento institucional temporário</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="navigation-buttons">
+                            <button type="button" class="btn btn-seas-outline prev-section" data-prev="2"><i class="fas fa-arrow-left me-1"></i> Anterior</button>
+                            <button type="button" class="btn btn-seas-primary next-section" data-next="4">Próximo <i class="fas fa-arrow-right ms-1"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Seção 4: Programas e Apoio Familiar -->
+                    <div class="form-section" id="section-4">
+                        <div class="section-header">
+                            <h3><i class="fas fa-hands-helping me-2"></i>Programas e Apoio Familiar</h3>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input type="checkbox" id="cadastro_unico" name="cadastro_unico" class="form-check-input">
+                                    <label for="cadastro_unico" class="form-check-label">Cadastro único</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input type="checkbox" id="bolsa_familia" name="bolsa_familia" class="form-check-input">
+                                    <label for="bolsa_familia" class="form-check-label">Bolsa família</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input type="checkbox" id="bpc_loas" name="bpc_loas" class="form-check-input">
+                                    <label for="bpc_loas" class="form-check-label">BPC/LOAS</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contato_familiar_nome" class="form-label">Nome de contato familiar</label>
+                                <input type="text" id="contato_familiar_nome" name="contato_familiar_nome" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contato_familiar" class="form-label required">Frequência de contato</label>
+                                <select id="contato_familiar" name="contato_familiar" class="form-select" required>
+                                    <option value="" disabled selected>Selecione</option>
+                                    <option value="sempre">Sempre</option>
+                                    <option value="toda_semana">Toda semana</option>
+                                    <option value="quase_nunca">Quase nunca</option>
+                                    <option value="nunca">Nunca</option>
+                                    <option value="nao_informado">Não informado</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="navigation-buttons">
+                            <button type="button" class="btn btn-seas-outline prev-section" data-prev="3"><i class="fas fa-arrow-left me-1"></i> Anterior</button>
+                            <button type="button" class="btn btn-seas-primary next-section" data-next="5">Próximo <i class="fas fa-arrow-right ms-1"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Seção 5: Escolaridade, Estado Civil e Observações -->
+                    <div class="form-section" id="section-5">
+                        <div class="section-header">
+                            <h3><i class="fas fa-book me-2"></i>Escolaridade, Estado Civil e Observações</h3>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="escolaridade" class="form-label required">Escolaridade</label>
+                                <select id="escolaridade" name="escolaridade" class="form-select" required>
+                                    <option value="" disabled selected>Selecione</option>
+                                    <option value="NAO_INFORMADO">Não informado</option>
+                                    <option value="NAO_ALFABETIZADO">Não alfabetizado</option>
+                                    <option value="ALFABETIZADO_SEM_SERIE">Alfabetizado sem série</option>
+                                    <option value="FUNDAMENTAL_INC">Fundamental incompleto</option>
+                                    <option value="FUNDAMENTAL_COM">Fundamental completo</option>
+                                    <option value="MEDIO_INC">Médio incompleto</option>
+                                    <option value="MEDIO_COM">Médio completo</option>
+                                    <option value="CURSO_TECNICO">Curso técnico</option>
+                                    <option value="SUPERIOR_INC">Superior incompleto</option>
+                                    <option value="SUPERIOR_COM">Superior completo</option>
+                                    <option value="DOUTORADO">Doutorado</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="estado_civil" class="form-label required">Estado civil</label>
+                                <select id="estado_civil" name="estado_civil" class="form-select" required>
+                                    <option value="" disabled selected>Selecione</option>
+                                    <option value="SOLTEIRO">Solteiro(a)</option>
+                                    <option value="CASADO">Casado(a)</option>
+                                    <option value="DIVORCIADO">Divorciado(a)</option>
+                                    <option value="VIUVO">Viúvo(a)</option>
+                                    <option value="SEPARADO">Separado(a)</option>
+                                    <option value="OUTRO">Outro</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="data_cadastro" class="form-label required">Data de cadastro</label>
+                                <input type="date" id="data_cadastro" name="data_cadastro" class="form-control" required>
+                            </div>
+                            <div class="col-md-12">
+                                <label for="observacoes" class="form-label">Observações</label>
+                                <textarea id="observacoes" name="observacoes" class="form-control" rows="4" placeholder="Informações adicionais..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="navigation-buttons">
+                            <button type="button" class="btn btn-seas-outline prev-section" data-prev="4"><i class="fas fa-arrow-left me-1"></i> Anterior</button>
+                            <button type="submit" class="btn btn-seas-primary"><i class="fas fa-save me-1"></i> Salvar cadastro</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Funções de validação de CPF
+        function validateCPF(cpfField) {
+            let cpf = cpfField.value.replace(/\D/g, '');
+            if(cpf.length !== 11 || /^(\d)\1+$/.test(cpf)) { 
+                document.getElementById('cpfError').style.display = 'block'; 
+                cpfField.classList.add('is-invalid');
+                return false; 
+            }
+            let sum = 0, rest;
+            for(let i=0; i<9; i++){ sum += parseInt(cpf.charAt(i))*(10-i); }
+            rest = (sum*10)%11; if(rest===10) rest=0;
+            if(parseInt(cpf.charAt(9))!==rest){ 
+                document.getElementById('cpfError').style.display='block'; 
+                cpfField.classList.add('is-invalid');
+                return false; 
+            }
+            sum=0;
+            for(let i=0; i<10; i++){ sum += parseInt(cpf.charAt(i))*(11-i); }
+            rest=(sum*10)%11; if(rest===10) rest=0;
+            if(parseInt(cpf.charAt(10))!==rest){ 
+                document.getElementById('cpfError').style.display='block'; 
+                cpfField.classList.add('is-invalid');
+                return false; 
+            }
+            document.getElementById('cpfError').style.display='none';
+            cpfField.classList.remove('is-invalid');
+            cpfField.classList.add('is-valid');
+            return true;
+        }
+
+        function previewImage(event){
+            const reader = new FileReader();
+            reader.onload = function(){ 
+                const output = document.getElementById('fotoPreview'); 
+                output.src = reader.result; 
+                output.classList.remove('d-none'); 
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function formatCPF(input) {
+            let v = input.value.replace(/\D/g,'');
+            v = v.replace(/(\d{3})(\d)/,'$1.$2');
+            v = v.replace(/(\d{3})(\d)/,'$1.$2');
+            v = v.replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+            input.value = v;
+        }
+
+        // Navegação entre seções
+        document.addEventListener('DOMContentLoaded', function() {
+            const nextButtons = document.querySelectorAll('.next-section');
+            const prevButtons = document.querySelectorAll('.prev-section');
+            const progressBar = document.querySelector('.progress-bar');
+            const steps = document.querySelectorAll('.step');
+            
+            nextButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const currentSection = this.closest('.form-section');
+                    const nextSectionId = this.getAttribute('data-next');
+                    
+                    // Validar campos obrigatórios antes de avançar
+                    if (validateSection(currentSection)) {
+                        currentSection.classList.remove('active');
+                        document.getElementById(`section-${nextSectionId}`).classList.add('active');
+                        
+                        // Atualizar indicador de progresso
+                        updateProgress(nextSectionId);
+                    }
+                });
+            });
+            
+            prevButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const currentSection = this.closest('.form-section');
+                    const prevSectionId = this.getAttribute('data-prev');
+                    
+                    currentSection.classList.remove('active');
+                    document.getElementById(`section-${prevSectionId}`).classList.add('active');
+                    
+                    // Atualizar indicador de progresso
+                    updateProgress(prevSectionId);
+                });
+            });
+            
+            function updateProgress(currentStep) {
+                // Atualizar barra de progresso
+                const progressPercentage = (currentStep / 5) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+                progressBar.setAttribute('aria-valuenow', progressPercentage);
+                
+                // Atualizar indicadores de etapa
+                steps.forEach(step => {
+                    const stepNumber = parseInt(step.getAttribute('data-step'));
+                    step.classList.remove('active', 'completed');
+                    
+                    if (stepNumber < currentStep) {
+                        step.classList.add('completed');
+                    } else if (stepNumber == currentStep) {
+                        step.classList.add('active');
+                    }
+                });
+            }
+            
+            function validateSection(section) {
+                const requiredFields = section.querySelectorAll('[required]');
+                let isValid = true;
+                
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        field.classList.add('is-invalid');
+                        isValid = false;
+                        
+                        // Scroll para o primeiro campo inválido
+                        if (isValid === false) {
+                            field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            field.focus();
+                        }
+                    } else {
+                        field.classList.remove('is-invalid');
+                        field.classList.add('is-valid');
+                    }
+                });
+                
+                return isValid;
+            }
+            
+            // Validação em tempo real para campos obrigatórios
+            document.querySelectorAll('[required]').forEach(field => {
+                field.addEventListener('blur', function() {
+                    if (!this.value.trim()) {
+                        this.classList.add('is-invalid');
+                        this.classList.remove('is-valid');
+                    } else {
+                        this.classList.remove('is-invalid');
+                        this.classList.add('is-valid');
+                    }
+                });
+            });
+            
+            // Definir data atual como padrão para data de cadastro
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('data_cadastro').value = today;
+        });
+    </script>
+</body>
+{% endblock %}
